@@ -1,6 +1,6 @@
 # Verify which keys an AOSP build is signed with
 
-AOSP signs every APK with one of a few **key classes**: `releasekey` (= testkey), `platform`, `shared`, `media`, `networkstack`, plus `PRESIGNED` for prebuilt APKs.
+AOSP signs every APK with one of a few **key classes**: `releasekey` (= testkey), `platform`, `shared`, `media`, `networkstack`, `bluetooth`, `sdk_sandbox` (the set depends on the release; see [aosp_release_keys.md](aosp_release_keys.md#1-apk-key-classes)), plus `PRESIGNED` for prebuilt APKs.
 By default, the classes map to the public **test keys** in `build/target/product/security/`.
 Anyone can sign an app with those keys, so a deployed image must use your own keys.
 
@@ -11,23 +11,10 @@ Anyone can sign an app with those keys, so a deployed image must use your own ke
 | **Re-sign the target files** (recommended by AOSP) | `make dist`, then `sign_target_files_apks` with your key directory | All APKs re-signed, `ro.build.tags=release-keys` |
 | Build directly with your keys | `PRODUCT_DEFAULT_DEV_CERTIFICATE := vendor/<you>/security/releasekey` | `platform`, `shared`, ... are taken from the same directory; `ro.build.tags=dev-keys` |
 
-```shell
-# Generate the keys once (keep them offline / backed up)
-subject='/C=TW/O=Example/CN=Example'
-mkdir -p ~/.android-certs
-for x in releasekey platform shared media networkstack; do
-    ./development/tools/make_key ~/.android-certs/$x "$subject"
-done
-
-# Re-sign and build images
-make dist
-sign_target_files_apks -o --default_key_mappings ~/.android-certs \
-    out/dist/*-target_files-*.zip signed-target_files.zip
-img_from_target_files signed-target_files.zip signed-img.zip
-```
+The full procedure (key generation, `sign_target_files_apks`, images, checks) is in [aosp_release_keys.md](aosp_release_keys.md#3-re-sign-a-build-with-your-own-keys).
 
 + APKs that need another key, or that should stay as they are: `--extra_apks <name>.apk=<key>` (an empty key means pre-signed).
-+ APEX payload keys, the OTA key, and AVB (verified boot) keys are separate from APK signing. See the AOSP page linked under Reference.
++ APEX payload keys, the OTA key, and AVB (verified boot) keys are separate from APK signing ([aosp_release_keys.md](aosp_release_keys.md#2-other-device-keys)).
 
 ## 2. Which key class each APK uses
 
@@ -68,6 +55,7 @@ The same app signed with **your** platform key must install. That also confirms 
 
 ## Related notes
 
++ [aosp_release_keys.md](aosp_release_keys.md): key classes and the release signing procedure
 + [sign_apk.md](sign_apk.md), [keytool_cmds.md](keytool_cmds.md), [sharedUserId.md](sharedUserId.md)
 + [../AOSP_cfg/AOSP_preinstalled_apps.md](../AOSP_cfg/AOSP_preinstalled_apps.md)
 

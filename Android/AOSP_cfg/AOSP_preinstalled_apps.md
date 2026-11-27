@@ -168,6 +168,8 @@ adb shell dumpsys package com.example.myapp | grep -A20 "install permissions"   
 + [../Build/AOSP_build.md](../Build/AOSP_build.md), [../Build/AOSP_build_system.md](../Build/AOSP_build_system.md), [../Build/AOSP_envsetup_cmds.md](../Build/AOSP_envsetup_cmds.md)
 + [../Signing/sign_apk.md](../Signing/sign_apk.md), [../Signing/verify_platformKeys.md](../Signing/verify_platformKeys.md): app and platform keys
 + [../App/AndroidManifest.md](../App/AndroidManifest.md): `signature|privileged` permissions
++ [../Signing/signature_vs_privileged.md](../Signing/signature_vs_privileged.md): signature vs. privileged permissions, updates of preinstalled apps
++ [../Signing/aosp_release_keys.md](../Signing/aosp_release_keys.md): key classes and release signing
 + [../Signing/sharedUserId.md](../Signing/sharedUserId.md), [../IPC/AIDL_app_3rdParty_access.md](../IPC/AIDL_app_3rdParty_access.md): a privileged system app that exposes a service
 + [../HW/hw_control_sysfs.md](../HW/hw_control_sysfs.md): why neither `priv-app` nor the platform key gives hardware access
 

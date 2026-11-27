@@ -175,6 +175,7 @@ More `pm` and `dumpsys` commands: [../Debug/adb_shell_cmds.md](../Debug/adb_shel
 + [../Signing/signature_permission.md](../Signing/signature_permission.md): signature permissions, caller checks, which key to sign with
 + [../Signing/sharedUserId.md](../Signing/sharedUserId.md): `knownSigner`, signature permissions instead of a shared UID
 + [../AOSP_cfg/AOSP_preinstalled_apps.md](../AOSP_cfg/AOSP_preinstalled_apps.md): priv-app and the `privapp-permissions` allowlist
++ [../Signing/signature_vs_privileged.md](../Signing/signature_vs_privileged.md): signature vs. privileged permissions, updates of privileged apps
 + [../IPC/AIDL_app_bound_svc.md](../IPC/AIDL_app_bound_svc.md), [../IPC/AIDL_app_3rdParty_access.md](../IPC/AIDL_app_3rdParty_access.md): protected bound services
 + [../Debug/adb_shell_cmds.md](../Debug/adb_shell_cmds.md): `pm grant`, `dumpsys package`
 

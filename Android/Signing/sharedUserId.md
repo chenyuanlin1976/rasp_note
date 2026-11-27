@@ -27,7 +27,7 @@ The certificates are the AOSP test keys in `build/make/target/product/security/`
 | --- | --- | --- | --- |
 | `android.uid.system` | 1000 (`system`) | `certificate: "platform"` | Settings |
 | `android.uid.phone` | 1001 (`radio`) | `certificate: "platform"` | Telephony apps |
-| `android.uid.bluetooth` | 1002 (`bluetooth`) | `certificate: "platform"` | Bluetooth app |
+| `android.uid.bluetooth` | 1002 (`bluetooth`) | `certificate: "bluetooth"` (Android 13+ Bluetooth module; `platform` on older releases) | Bluetooth app |
 | `android.uid.nfc` | 1027 (`nfc`) | `certificate: "platform"` | NFC app |
 | `android.uid.se` | 1068 (`secure_element`) | `certificate: "platform"` | SecureElement app |
 | `android.uid.shared` | allocated at install | `certificate: "shared"` | Contacts provider |

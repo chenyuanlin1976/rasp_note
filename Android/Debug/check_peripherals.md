@@ -213,8 +213,8 @@ Current Battery Service state:
 
 | Field | Meaning |
 | --- | --- |
-| `status` | 1 unknown, 2 charging, 3 discharging, 4 not charging, 5 full |
-| `health` | 1 unknown, 2 good, 3 overheat, 4 dead, 5 over voltage, 6 failure, 7 cold |
+| `status` | 1 unknown, 2 charging, 3 discharging, 4 not charging, 5 full (`BatteryManager.BATTERY_STATUS_*`, app extra `EXTRA_STATUS`) |
+| `health` | 1 unknown, 2 good, 3 overheat, 4 dead, 5 over voltage, 6 unspecified failure, 7 cold (`BatteryManager.BATTERY_HEALTH_*`, app extra `EXTRA_HEALTH`) |
 | `voltage` | mV |
 | `temperature` | Tenths of a degree Celsius (285 = 28.5 °C) |
 
@@ -249,6 +249,12 @@ fun getBatteryPercent(context: Context): Int? {
     val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
     val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
     return if (level >= 0 && scale > 0) level * 100 / scale else null
+}
+
+fun getBatteryHealth(context: Context): Int {
+    val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+    return intent?.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN)
+        ?: BatteryManager.BATTERY_HEALTH_UNKNOWN      // compare with BATTERY_HEALTH_GOOD, _OVERHEAT, ...
 }
 
 fun getBatteryCapacity(context: Context): Int? {

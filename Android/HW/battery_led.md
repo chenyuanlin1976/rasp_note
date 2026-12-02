@@ -83,6 +83,7 @@ So the color is only a request. What the LED shows depends on the board and the 
 | Separate red / green (/ blue) LEDs or PWM channels | Write each channel's byte, scaled to its `max_brightness`, to its own `brightness` node. Red + green gives the "medium" yellow |
 | One LED shared with `NOTIFICATIONS` | Keep the latest state of both lights and pick the winner, usually notification over battery ([LightsService_intro.md](LightsService_intro.md#32-several-light-types-on-one-physical-led)) |
 | No status LED | Don't report a `BATTERY` light. `BatteryService` then has nothing to drive |
+| A charge LED driven by the charger IC's status pin or by the PMIC itself | Android can't control it. Don't report a `BATTERY` light for it; check the schematic before writing the HAL |
 
 For a single LED, use the brightest channel (as [../HAL/AIDL_HAL_lights.md](../HAL/AIDL_HAL_lights.md#4-example-a-minimal-sysfs-lights-hal-ndk-backend) does), not a luminance formula such as `(77 * r + 150 * g + 29 * b) >> 8`. With luminance, the red low-battery color gives only 77 of 255, so a PWM LED is dim exactly when it should warn.
 

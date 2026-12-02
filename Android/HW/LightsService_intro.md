@@ -118,6 +118,12 @@ If the HAL maps more than one type to the same LED (for example `BATTERY` and `N
 It keeps the latest state of each logical light and decides which one wins (usually notification over battery).
 Without this, the last writer wins, and turning off the notification also turns off the charging indication.
 
+Rules when several features share one LED, including your own system service:
+
++ Keep the arbitration in one place, the HAL (or one vendor LED service). Don't let several processes write `/sys/class/leds/` directly.
++ Write the precedence down, for example fault > low battery > notification > charging > idle.
++ When a state ends, turn its light off (or close the session) so the next state shows again instead of being masked.
+
 ### 3.3 Backlight brightness is 8-bit
 
 + `DisplayManagerService` first tries `SurfaceControl.setDisplayBrightness()`, which goes through SurfaceFlinger to the Composer HAL.

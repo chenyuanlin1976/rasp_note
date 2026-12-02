@@ -101,6 +101,9 @@ It replaced the older standalone `healthd` daemon in that role.
 + The AOSP implementation (`libhealthloop`, `BatteryMonitor`) scans `/sys/class/power_supply/`, uses the `type` of each supply,
   and listens to `power_supply` uevents. It also polls on a timer (by default every minute while a charger is connected, every 10 minutes otherwise).
 + After each update it builds a `HealthInfo` (level, status, health, voltage, temperature, charger flags, ...) and calls `healthInfoChanged()` on the registered callbacks.
+  `BatteryService` copies these fields into the `ACTION_BATTERY_CHANGED` extras: for example the `health` attribute becomes `EXTRA_HEALTH` and `status` becomes `EXTRA_STATUS`
+  ([../Debug/check_peripherals.md](../Debug/check_peripherals.md#7-battery-and-charger)).
+  A driver that doesn't report `health` gives `BATTERY_HEALTH_UNKNOWN` (or whatever the BSP fixes).
 + `BatteryService` registers through `HealthServiceWrapper`. It doesn't read the `power_supply` uevents itself.
 + A vendor can override how values are read (a different sysfs path, a custom gauge) in its own health HAL implementation.
 
@@ -118,6 +121,42 @@ If the battery is managed by an MCU or a non-standard charger:
 
 ## 6. Debug
 
+Work from the bottom up. If sysfs doesn't change, the problem is in the kernel driver or the hardware (section 6.1).
+If sysfs changes but `dumpsys battery` doesn't, it is in the health HAL (section 6.2).
+
+### 6.1 Kernel: does the `power_supply` node exist and update?
+
+Run as root (`adb root` on a userdebug build, or the serial console):
+
+```shell
+# 1. the node exists, with its type and current values
+ls -l /sys/class/power_supply/
+cat /sys/class/power_supply/<name>/uevent              # POWER_SUPPLY_NAME=..., STATUS, CAPACITY, VOLTAGE_NOW, ...
+
+# 2. a driver is bound to the parent device (PMIC, gauge, or charger)
+ls -l /sys/class/power_supply/<name>/device/driver     # symlink to the driver, e.g. .../drivers/rk817-charger
+
+# 3. values follow the hardware: read, plug or unplug the charger, read again
+cat /sys/class/power_supply/<name>/status /sys/class/power_supply/<name>/online 2>/dev/null
+
+# 4. probe errors and kernel config
+dmesg | grep -iE 'power_supply|battery|charger|rk8'
+zcat /proc/config.gz | grep -E 'CONFIG_POWER_SUPPLY|CONFIG_BATTERY_|CONFIG_CHARGER_'   # needs CONFIG_IKCONFIG_PROC
+```
+
++ Step 1 fails: the driver isn't built or didn't probe. Check the kernel options (`CONFIG_POWER_SUPPLY` and the driver's own option; Rockchip BSP names vary) and the device tree node.
++ Step 2 fails: the device tree node exists but no driver matched it (`compatible`), or the probe failed (step 4).
++ Step 3 shows frozen values: see the table below.
+
+| Cause | What to check |
+| --- | --- |
+| No interrupt and no polling | Most charger and gauge drivers refresh on an IRQ (`interrupts` in the device tree) or a periodic work item, and then call `power_supply_changed()`. Check the IRQ in `/proc/interrupts`, and the driver's poll interval if it has one (e.g. `/sys/module/bq27xxx_battery/parameters/poll_interval`) |
+| Stub or fixed values | BSP drivers for boards without a battery often report constants (for example `online=1`, `capacity=100`) |
+| Bus errors | I²C read failures in `dmesg` (`-ENXIO`, `-EREMOTEIO`, timeouts): wrong address or bus, missing pull-ups, the gauge not powered |
+| Missing resources at probe | Missing I²C, ADC (IIO), or GPIO resources, or a deferred probe that never completes (`/sys/kernel/debug/devices_deferred`, debugfs) |
+
+### 6.2 Android: does the health HAL pass it on?
+
 ```shell
 # what BatteryService has (fields: ../Debug/check_peripherals.md, section 7)
 adb shell dumpsys battery
@@ -126,10 +165,6 @@ adb shell dumpsys battery
 adb shell ps -A | grep -i health
 adb shell service list | grep -i health
 
-# the kernel's view: supplies, their type, and the current uevent variables
-adb shell 'for p in /sys/class/power_supply/*; do echo "$(basename $p): $(cat $p/type)"; done'
-adb shell cat /sys/class/power_supply/battery/uevent
-
 # re-send a change uevent for a supply (root, userdebug), then check that dumpsys battery updates
 adb root
 adb shell 'echo change > /sys/class/power_supply/battery/uevent'
@@ -137,8 +172,7 @@ adb shell 'echo change > /sys/class/power_supply/battery/uevent'
 
 + Android has no `udevadm monitor`. To watch updates, plug and unplug the charger and repeat `dumpsys battery`, or read the kernel log:
   on many builds `BatteryMonitor` logs a line like `battery l=84 v=3950 t=28.5 h=2 st=3 ...` (`adb shell dmesg | grep 'battery l='`, root).
-+ If sysfs changes but `dumpsys battery` doesn't, check the health HAL (running, registered, SELinux denials for `sysfs` reads).
-  If sysfs doesn't change, the problem is in the kernel driver or the hardware.
++ If `dumpsys battery` doesn't follow sysfs, check that the health HAL is running and registered, and look for SELinux denials on `sysfs` reads.
 + `dumpsys battery set ...` only fakes the values in `BatteryService`; it doesn't touch the kernel or the health HAL. Run `dumpsys battery reset` afterwards.
 
 ## Related notes

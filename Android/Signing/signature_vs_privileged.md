@@ -43,7 +43,12 @@ where your own system apps talk to the hardware and to OS services.
 + **Hardware integration:** your system app for the industrial UI, display control, or factory tests,
   built with `privileged: true` in `Android.bp` (`LOCAL_PRIVILEGED_MODULE := true` in `Android.mk`) and a matching `privapp-permissions` entry.
   The hardware itself is reached through a system service or HAL over Binder, not by opening device nodes from the app.
++ **Network and peripheral managers:** embedded control apps that configure Ethernet, Wi-Fi, tethering, USB, or storage
+  through framework APIs that need privileged permissions.
++ **OTA and package updaters:** device-management or field-update tools that install or update packages without user prompts.
 + **Preconfigured appliances:** OEM components that must work out of the box, without permission prompts, on a locked-down device.
++ **Prebuilt APKs:** a third-party or OEM APK placed in `priv-app` needs an allowlist entry for every privileged permission it requests,
+  or the device won't boot ([../App/app_permissions.md](../App/app_permissions.md#5-privileged-permissions-on-aosp-privapp-permissions)).
 
 ## 3. Where apps live
 
@@ -88,7 +93,8 @@ To add a privileged permission, change the app **and** the allowlist in the imag
 ## 5. Tips for RK3566 Android 14 builds
 
 + Test `user` builds early, not only `userdebug`: allowlist or signing problems that `userdebug` tolerates can stop a `user` image from booting.
-+ Add each new privileged permission to the app's `privapp-permissions` file in the same change, and declare custom permissions as `signature|privileged`, not `signatureOrSystem`.
++ Add each new privileged permission to the app's `privapp-permissions` file in the same change.
++ Declare your own custom permissions as `signature`. Use `signature|privileged` (never the deprecated `signatureOrSystem`) only if priv-apps signed with other keys need them.
 + Ship with your own keys, not the AOSP test keys: [aosp_release_keys.md](aosp_release_keys.md).
 
 ## Related notes

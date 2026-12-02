@@ -41,17 +41,26 @@ An `internal` permission is granted only through its flags, for example `interna
 
 | Flag | Also grants the permission to | Note |
 | --- | --- | --- |
-| `privileged` | A privileged app listed in a `privapp-permissions` allowlist (section 5) | Old name `system`; `signatureOrSystem` is the deprecated spelling of `signature\|privileged` |
+| `privileged` | A privileged app in `/system`, `/system_ext` or `/product` `priv-app`, listed in a `privapp-permissions` allowlist (section 5) | Old name `system`; `signatureOrSystem` is the deprecated spelling of `signature\|privileged` (deprecated in API 23) |
+| `vendorPrivileged` | A privileged app in `/vendor/priv-app`, listed in `/vendor/etc/permissions/` | Android 10+ |
+| `oem` | An app on the `/oem` partition with an `<oem-permissions>` allowlist entry | Base type must be `signature` |
+| `module` | An app that is part of an APEX (Mainline module) | Base type must be `signature` |
 | `knownSigner` | Apps whose certificate digest is in `android:knownCerts` (Android 12+) | [../Signing/signature_permission.md](../Signing/signature_permission.md) |
 | `role` | The app that holds a given role (Android 10+), such as the default dialer | |
 | `appop` | Apps whose app op is allowed, usually by the user on the special app access screen | `PACKAGE_USAGE_STATS`, `SYSTEM_ALERT_WINDOW` |
 | `development` | Any app that requests it, by `adb shell pm grant` | For development and testing |
-| `installer` | The system package installer | |
+| `installer` / `verifier` | The system package installer / the package verifier | |
 | `preinstalled` | Any app preinstalled on the system image, privileged or not | |
 | `pre23` | Apps that target API 22 or lower | Legacy |
 | `setup` | The setup wizard | |
+| `recents`, `companion`, `configurator`, `retailDemo`, `incidentReportApprover` | One system component named in the framework config: the Recents component (usually the launcher), the companion device manager, the device configurator, the OEM retail demo app, the incident report approver | Newer releases move several of these to `role` |
+
+2 flags restrict instead of adding a grant path: `runtime` (only apps that target API 23+) and `instant` (also instant apps may get it).
 
 The exact level of a framework permission is in `frameworks/base/core/res/AndroidManifest.xml`, or on the device with `adb shell dumpsys package permission <name>`.
+
+For **your own** custom permissions, use `signature` (or `signature|knownSigner` for partner keys).
+Add `privileged` only if priv-apps signed with other keys must get the permission too.
 
 ## 2. Request a permission
 
@@ -136,19 +145,41 @@ override fun setOutput(value: Int) {
 
 ## 5. Privileged permissions on AOSP (`privapp-permissions`)
 
-A privileged app (`privileged: true` → `/system/priv-app`, `/product/priv-app`, `/system_ext/priv-app`)
+A privileged app (`privileged: true` in `Android.bp`, `LOCAL_PRIVILEGED_MODULE := true` in `Android.mk`)
 that requests a `privileged` permission must be listed in a `privapp-permissions` XML allowlist
-on the **same partition** (e.g. `/product/etc/permissions/`):
+(usually `privapp-permissions-*.xml`) on the **same partition** as the app.
+Android 8.0 introduced the allowlist; Android 9 and later enforce it.
+
+| App in | Allowlist in |
+| --- | --- |
+| `/system/priv-app/` | `/system/etc/permissions/` |
+| `/system_ext/priv-app/` | `/system_ext/etc/permissions/` |
+| `/product/priv-app/` | `/product/etc/permissions/` |
+| `/vendor/priv-app/` | `/vendor/etc/permissions/` (permissions with the `vendorPrivileged` flag) |
 
 ```xml
 <permissions>
     <privapp-permissions package="com.example.myapp">
         <permission name="android.permission.REBOOT" />
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+        <deny-permission name="android.permission.SHUTDOWN" />   <!-- requested, but deliberately not granted -->
     </privapp-permissions>
 </permissions>
 ```
 
-With `ro.control_privapp_permissions=enforce` (the default on current devices), a missing entry stops the device from booting.
++ Both are needed: `<uses-permission>` in the app's manifest **and** the allowlist entry. The allowlist alone grants nothing.
++ `package` must match the manifest package name exactly.
++ `<deny-permission>` marks a requested permission as intentionally not granted, so it doesn't count as missing.
++ With `ro.control_privapp_permissions=enforce` (the default on current devices), a requested privileged permission
+  that is neither allowlisted nor denied stops the device from booting (stuck at the boot animation, or a boot loop).
+  A common cause is a prebuilt third-party APK dropped into `priv-app` without an allowlist.
+
+```shell
+adb shell pm get-privapp-permissions com.example.myapp        # permissions allowlisted for the package
+adb shell pm get-privapp-deny-permissions com.example.myapp   # permissions denied for the package
+adb logcat -b all | grep -i privapp                           # boot log: names the permissions missing from the allowlist
+```
+
 How to install the allowlist with `Android.bp`: [../AOSP_cfg/AOSP_preinstalled_apps.md](../AOSP_cfg/AOSP_preinstalled_apps.md#23-privileged-permissions-allowlist).
 
 ## 6. Debug and troubleshooting

@@ -72,6 +72,8 @@ adb shell pm grant  com.example.app android.permission.CAMERA      # runtime per
 adb shell pm revoke com.example.app android.permission.CAMERA
 adb shell pm reset-permissions           # all apps: runtime permissions back to defaults
 adb shell pm list permissions -g -d      # dangerous permissions, grouped
+adb shell pm get-privapp-permissions com.example.app        # privapp-permissions allowlist entries for a priv-app
+adb shell pm get-privapp-deny-permissions com.example.app   # <deny-permission> entries
 adb shell pm list features
 
 adb shell pm disable-user --user 0 com.example.app   # hide/disable without uninstalling

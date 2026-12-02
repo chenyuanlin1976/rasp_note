@@ -93,10 +93,12 @@ sudo dhcpcd wlan0                    # or 'dhclient wlan0', or systemd-networkd
 + Check the interface name first: it may be `wlan0`, `wlp2s0`, or `wlx<mac>` for USB adapters. Use `ip link` or `iw dev` instead of assuming `wlan0`.
 + Check the band: 2.4 GHz is crowded and only channels 1, 6, and 11 don't overlap. The `freq:` value in `iw dev <iface> link` shows whether you are on 2.4, 5, or 6 GHz.
 + General IP, DNS, and routing problems: [network_troubleshoot.md](network_troubleshoot.md).
++ Clients of your own AP or hotspot have no internet: [wifi_ap_dhcp.md](wifi_ap_dhcp.md).
 
 ## Related notes
 
 + [network_troubleshoot.md](network_troubleshoot.md): `ip`, `ss`, `ping`, `dig`, `curl`, `tcpdump`
++ [wifi_ap_dhcp.md](wifi_ap_dhcp.md): AP router vs. bridge mode, DHCP, no-internet troubleshooting
 + [network_cmds.md](network_cmds.md): `ip` vs `ifconfig`, `ip neigh` vs `arp`, PPPoE
 + [ssh_login.md](ssh_login.md): log in to a headless board once Wi-Fi is up
 

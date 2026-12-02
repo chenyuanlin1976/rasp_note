@@ -109,6 +109,7 @@ sudo tcpdump -i eth0 -w cap.pcap         # save to a file for Wireshark
 
 + [network_cmds.md](network_cmds.md): `ip` vs `ifconfig`, `ip neigh` vs `arp`, PPPoE
 + [wifi_cmds.md](wifi_cmds.md): `nmcli`, `iw`, `rfkill`, `wpa_supplicant`
++ [wifi_ap_dhcp.md](wifi_ap_dhcp.md): Wi-Fi AP router vs. bridge mode, DHCP, clients without internet
 + [uri_url_intro.md](uri_url_intro.md): URI and URL syntax
 + [firewall_intro.md](firewall_intro.md), [ufw_cmds.md](ufw_cmds.md), [wget_cmds.md](wget_cmds.md), [socket_intro.md](socket_intro.md)
 + [../../shellScript/linux_cmds.md](../../shellScript/linux_cmds.md): command cheat sheet

@@ -95,6 +95,8 @@ udevadm info -a -p /sys/class/net/eth0
   It gives every device one place in a single tree, with a consistent layout.
 + It feeds **hotplug**. When a device appears, the kernel creates its sysfs directory and sends a **uevent**.
   `udev` (or `ueventd` on Android) reacts by creating `/dev` nodes, setting permissions, and loading firmware or modules.
+  Drivers also send `change` uevents when a value changes. An example with the `power_supply` class and the Android health HAL:
+  [../../Android/HW/battery_status_flow.md](../../Android/HW/battery_status_flow.md#3-kernel-power_supply-class-and-uevents).
 + It follows "everything is a file", so you can inspect and tune hardware with `cat`/`echo`, shell scripts, or Python, without special tools.
 
 ## Related notes
@@ -104,6 +106,7 @@ udevadm info -a -p /sys/class/net/eth0
 + [../HAL/HAL_mmio_vs_sysfs.md](../HAL/HAL_mmio_vs_sysfs.md): sysfs/chardev vs direct register access
 + [../Kernel/kernel_module.md](../Kernel/kernel_module.md): loadable modules; `/sys/module/` shows the loaded ones
 + [../Android/HAL/HAL_sysfsNodes.md](../../Android/HAL/HAL_sysfsNodes.md): sysfs on Android (ueventd, SELinux labels)
++ [../../Android/HW/battery_status_flow.md](../../Android/HW/battery_status_flow.md): `power_supply` uevents and the health HAL
 
 ## Reference
 

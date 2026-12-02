@@ -28,7 +28,7 @@ vendor: Lights HAL
 kernel: /sys/class/leds/<led>/
 ```
 
-1. **The health HAL** reports every battery change to `BatteryService` through a callback (`HealthServiceWrapper`). `BatteryService` doesn't read battery uevents itself; its only `UEventObserver` watches the invalid-charger switch.
+1. **The health HAL** reports every battery change to `BatteryService` through a callback (`HealthServiceWrapper`). `BatteryService` doesn't read battery uevents itself; its only `UEventObserver` watches the invalid-charger switch. The path below `BatteryService` (fuel gauge, `power_supply`, uevents, health HAL): [battery_status_flow.md](battery_status_flow.md).
 2. **`BatteryService`** handles each update in `processValuesLocked()`. After sending the battery broadcasts, it calls `Led.updateLightsLocked()`, which picks a color and blink mode (section 2).
 3. **`Led`** got its light at startup with `getLocalService(LightsManager.class).getLight(LightsManager.LIGHT_ID_BATTERY)`. This is the internal `com.android.server.lights.LightsManager`, not the SDK API. If the HAL reports no `BATTERY` light, the light is `null` and `updateLightsLocked()` returns at once.
 4. **`LightsService`** forwards the state to the HAL. `BATTERY` is a system light with one owner, so there is nothing to arbitrate in the framework ([LightsService_intro.md](LightsService_intro.md#21-who-wins-when-several-clients-want-a-light)). Unchanged states aren't sent again ([LightsService_intro.md](LightsService_intro.md#31-unchanged-requests-dont-reach-the-hal)).
@@ -185,7 +185,22 @@ void setBatteryLight(const RgLed& led, const HwLightState& state) {
 | A manual sysfs write isn't undone | `LightsService` doesn't resend an unchanged state ([LightsService_intro.md](LightsService_intro.md#31-unchanged-requests-dont-reach-the-hal)) |
 | `EACCES` / `avc: denied` | Permissions on `brightness`, `trigger`, `delay_on`, `delay_off` ([LightsService_intro.md](LightsService_intro.md#34-permissions-on-the-sysfs-nodes)) |
 
-## 6. Test
+## 6. Change the battery LED behavior
+
+Make the smallest change that does the job:
+
+| Goal | Change |
+| --- | --- |
+| Other colors, blink times, or low-battery behavior | The overlay resources (section 2) |
+| LED wiring, color mapping, sharing with the notification LED | The Lights HAL (section 3) |
+| Your own logic: other thresholds or patterns, an LED behind an MCU | Keep `BatteryService` as it is. Don't report a `BATTERY` light in the HAL, and drive the LED from your own system app or service that listens to `ACTION_BATTERY_CHANGED`. It reaches the LED as a non-system light through `LightsManager`, or through a vendor LED HAL ([LightsService_platform_app.md](LightsService_platform_app.md#2-choose-the-path)) |
+| Change `BatteryService` itself | Edit `Led.updateLightsLocked()` in `frameworks/base/services/core/java/com/android/server/BatteryService.java`. Last resort: it conflicts with every AOSP or Rockchip BSP update, and an exception in `system_server` means a boot loop |
+
++ `ACTION_BATTERY_CHANGED` can't be received by a manifest-declared receiver. Register it at runtime in a running service.
+  It is sticky, so registering also returns the current state at once.
++ If you replace the LED logic, the overlay colors no longer matter; `BatteryService` drives nothing when the HAL reports no `BATTERY` light.
+
+## 7. Test
 
 ```shell
 # battery state from the health HAL, and the overlay values in use
@@ -210,7 +225,9 @@ If `dumpsys lights` changes but the LED doesn't, the problem is in the HAL or it
 
 ## Related notes
 
++ [battery_status_flow.md](battery_status_flow.md): fuel gauge, `power_supply` uevents, and the health HAL below `BatteryService`
 + [LightsService_intro.md](LightsService_intro.md): `LightsService`, system lights, the state cache, the id-to-sysfs mapping
++ [LightsService_platform_app.md](LightsService_platform_app.md): drive a light from your own system app or service
 + [notification_led.md](notification_led.md): the notification LED, which often shares the physical LED with the battery light
 + [Led_control.md](Led_control.md): Lights HAL vs. vendor LED HAL, kernel blink triggers
 + [../HAL/AIDL_HAL_lights.md](../HAL/AIDL_HAL_lights.md): the HAL side of `setLightState()` (board table, color, `TIMED` blinking, sysfs, SELinux)

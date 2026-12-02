@@ -190,6 +190,7 @@ adb shell dmesg | grep -iE 'tcpm|fusb302|husb311'
 ## 7. Battery and charger
 
 The `battery` service gets its values from the **health HAL**, which reads the kernel's power supply class.
+The full path (fuel gauge, `power_supply` uevents, health HAL): [../HW/battery_status_flow.md](../HW/battery_status_flow.md).
 
 ```shell
 adb shell dumpsys battery
@@ -317,6 +318,7 @@ echo "== rtc:       $(s 'cat /sys/class/rtc/rtc0/date /sys/class/rtc/rtc0/time |
 + [adb_intro.md](adb_intro.md), [adb_shell_cmds.md](adb_shell_cmds.md), [logcat_intro.md](logcat_intro.md)
 + [../AOSP_cfg/wifi_default.md](../AOSP_cfg/wifi_default.md), [../AOSP_cfg/time_detection.md](../AOSP_cfg/time_detection.md), [../AOSP_cfg/SettingsProvider_intro.md](../AOSP_cfg/SettingsProvider_intro.md)
 + [USB_port_speed.md](USB_port_speed.md), [../../Comm/USB_OTG.md](../../Comm/USB_OTG.md), [../../Comm/USB_CDC.md](../../Comm/USB_CDC.md)
++ [../HW/battery_status_flow.md](../HW/battery_status_flow.md): battery data from the fuel gauge to `BatteryService`
 + [../App/app_background_limits.md](../App/app_background_limits.md): wake-up alarms for apps
 + [../../Linux/Network/network_cmds.md](../../Linux/Network/network_cmds.md), [../../Comm/BLE_intro.md](../../Comm/BLE_intro.md), [../../Linux/HW/sysfs_intro.md](../../Linux/HW/sysfs_intro.md)
 

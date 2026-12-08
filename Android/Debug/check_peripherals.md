@@ -92,6 +92,7 @@ adb shell ping -c 4 -I wlan0 8.8.8.8
 + Scan results with sensible RSSI on both 2.4 GHz (`frequency` 24xx) and 5 GHz (5xxx) confirm the radio and the antennas.
 + No `wlan0` at all: the driver or firmware didn't load (`dmesg`, and `lsmod` if the driver is a module).
 + Wi-Fi on by default after a factory reset: [../AOSP_cfg/wifi_default.md](../AOSP_cfg/wifi_default.md).
++ Framework off vs interface down, and the adb-over-Wi-Fi caveat: [wifi_disable.md](wifi_disable.md).
 
 ## 4. Ethernet
 
@@ -322,8 +323,8 @@ echo "== rtc:       $(s 'cat /sys/class/rtc/rtc0/date /sys/class/rtc/rtc0/time |
 ## Related notes
 
 + [adb_intro.md](adb_intro.md), [adb_shell_cmds.md](adb_shell_cmds.md), [logcat_intro.md](logcat_intro.md)
-+ [../AOSP_cfg/wifi_default.md](../AOSP_cfg/wifi_default.md), [../AOSP_cfg/time_detection.md](../AOSP_cfg/time_detection.md), [../AOSP_cfg/SettingsProvider_intro.md](../AOSP_cfg/SettingsProvider_intro.md)
-+ [USB_port_speed.md](USB_port_speed.md), [../../Comm/USB_OTG.md](../../Comm/USB_OTG.md), [../../Comm/USB_CDC.md](../../Comm/USB_CDC.md)
++ [wifi_disable.md](wifi_disable.md), [../AOSP_cfg/wifi_default.md](../AOSP_cfg/wifi_default.md), [../AOSP_cfg/time_detection.md](../AOSP_cfg/time_detection.md), [../AOSP_cfg/SettingsProvider_intro.md](../AOSP_cfg/SettingsProvider_intro.md)
++ [USB_port_speed.md](USB_port_speed.md), [../AOSP_cfg/usb_default_mode.md](../AOSP_cfg/usb_default_mode.md), [../../Comm/USB_OTG.md](../../Comm/USB_OTG.md), [../../Comm/USB_CDC.md](../../Comm/USB_CDC.md)
 + [../HW/battery_status_flow.md](../HW/battery_status_flow.md): battery data from the fuel gauge to `BatteryService`
 + [../App/app_background_limits.md](../App/app_background_limits.md): wake-up alarms for apps
 + [../../Linux/Network/network_cmds.md](../../Linux/Network/network_cmds.md), [../../Comm/BLE_intro.md](../../Comm/BLE_intro.md), [../../Linux/HW/sysfs_intro.md](../../Linux/HW/sysfs_intro.md)

@@ -191,6 +191,8 @@ adb shell svc power shutdown              # powers the device off (not screen of
 + `svc power stayon` writes the `stay_on_while_plugged_in` global setting (section 4).
 + `setFunctions` doesn't control adb. adb follows the `adb_enabled` global setting (Developer options → USB debugging).
   Changing the USB functions briefly re-enumerates the port, so the adb connection may drop and come back.
++ `setFunctions` lasts only until unplug or reboot. The saved default: [../AOSP_cfg/usb_default_mode.md](../AOSP_cfg/usb_default_mode.md).
++ `svc wifi disable` vs taking `wlan0` down: [wifi_disable.md](wifi_disable.md).
 
 Check that a change took effect:
 
@@ -307,6 +309,7 @@ Converting ADC values: [../HW/ADC_values.md](../HW/ADC_values.md). GPIO ownershi
 ## Related notes
 
 + [adb_intro.md](adb_intro.md), [logcat_intro.md](logcat_intro.md)
++ [wifi_disable.md](wifi_disable.md), [../AOSP_cfg/usb_default_mode.md](../AOSP_cfg/usb_default_mode.md)
 + [../AOSP_cfg/shutdown_flow.md](../AOSP_cfg/shutdown_flow.md): what happens after `svc power shutdown` or `reboot -p`
 + [../AOSP_cfg/SettingsProvider_intro.md](../AOSP_cfg/SettingsProvider_intro.md), [../HW/ADC_values.md](../HW/ADC_values.md), [../HW/gpio_control.md](../HW/gpio_control.md), [../HW/pwm_control.md](../HW/pwm_control.md)
 

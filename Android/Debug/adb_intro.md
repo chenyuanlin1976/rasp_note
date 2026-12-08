@@ -35,6 +35,8 @@ adb devices          # "unauthorized": accept the prompt on the device (no scree
 adb devices -l       # also show product, model, transport_id
 ```
 
+Not listed at all, works only on some PC ports, or shows up as a storage device instead: [adb_usb_detection.md](adb_usb_detection.md).
+
 ### 2.2 "unauthorized" on a board without a screen
 
 adbd accepts a host only if the host's public key is listed in `/data/misc/adb/adb_keys`.
@@ -214,6 +216,7 @@ After editing `~/.bashrc`, run `source ~/.bashrc` or open a new terminal.
 
 + [adb_shell_cmds.md](adb_shell_cmds.md): `am`, `pm`, `cmd`, `settings`, `dumpsys`, `svc`, `input`, ...
 + [logcat_intro.md](logcat_intro.md)
++ [adb_usb_detection.md](adb_usb_detection.md): board not detected over USB, or shown as storage instead of adb
 + [uart_console.md](uart_console.md): the UART debug console, for when adb isn't available yet
 + [../Build/AOSP_envsetup_cmds.md](../Build/AOSP_envsetup_cmds.md), [../AOSP_cfg/virtual_AB.md](../AOSP_cfg/virtual_AB.md)
 

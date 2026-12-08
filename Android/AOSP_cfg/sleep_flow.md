@@ -130,6 +130,8 @@ adb shell cat /sys/kernel/debug/wakeup_sources       # root, debugfs
 ## Related notes
 
 + [power_saving.md](power_saving.md): s2idle vs. deep, Doze, App Standby, Battery Saver
++ [power_states.md](power_states.md): all power states and how to enter each one from an app, adb, or the kernel
++ [../IPC/power_control_customer_app.md](../IPC/power_control_customer_app.md): standby, reboot, and power off for a customer app through a priv-app
 + [../../Linux/Power/suspend_resume_flow.md](../../Linux/Power/suspend_resume_flow.md): kernel suspend and resume, step by step
 + [../../Linux/Power/wakeup_count.md](../../Linux/Power/wakeup_count.md): the wakeup_count handshake used by `system_suspend`
 + [../../Linux/Power/rk3566_suspend.md](../../Linux/Power/rk3566_suspend.md): what the kernel suspend does on RK3566 (deep, PMIC, wakeup sources)

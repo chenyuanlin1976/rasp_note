@@ -141,6 +141,8 @@ If the board stays powered after that, no working power-off handler is registere
 ## Related notes
 
 + [power_saving.md](power_saving.md): suspend states and Android power modes
++ [power_states.md](power_states.md): all power states and how to enter each one from an app, adb, or the kernel
++ [../IPC/power_control_customer_app.md](../IPC/power_control_customer_app.md): reboot and power off for a customer app through a priv-app
 + [sleep_flow.md](sleep_flow.md): the sleep path, from screen off to kernel suspend
 + [../../Linux/Power/suspend_resume_flow.md](../../Linux/Power/suspend_resume_flow.md): what the kernel does for suspend-to-RAM
 + [../../Linux/Power/regulators.md](../../Linux/Power/regulators.md): PMICs and the regulator framework

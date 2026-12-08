@@ -226,10 +226,13 @@ A full vendor HAL (VINTF, SELinux) is in [../HAL/AIDL_HAL_impl.md](../HAL/AIDL_H
 On a custom board (e.g. RK3566), the usual chain is HAL → system service → app, with a callback interface at each Binder hop.
 3rd-party apps get the events from a system app's bound service, not directly from the HAL
 (see [AIDL_app_3rdParty_access.md](AIDL_app_3rdParty_access.md)).
+A service that lets clients subscribe per event type (`registerCallback(EVENT_GPIO, cb)`) is described in
+[AIDL_callback_events.md](AIDL_callback_events.md), with an event catalog and the public SDK alternatives.
 
 ## Related notes
 
 + [AIDL_intro.md](AIDL_intro.md): AIDL basics, `oneway`, threading
++ [AIDL_callback_events.md](AIDL_callback_events.md): one service, callbacks per event type (event broker)
 + [AIDL_call_flow.md](AIDL_call_flow.md): what happens during one call, binder buffer limits
 + [AIDL_app_bound_svc.md](AIDL_app_bound_svc.md): app-level bound service and client
 + [AIDL_app_3rdParty_access.md](AIDL_app_3rdParty_access.md): exposing an AOSP service to 3rd-party apps

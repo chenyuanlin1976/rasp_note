@@ -99,6 +99,7 @@ On desktop Linux, check for a **boolean** or a wrong **label** before you write 
 ## Related notes
 
 + [SELinux_policy.md](SELinux_policy.md), [SELinux_DomainTran.md](SELinux_DomainTran.md), [neverallow_error.md](neverallow_error.md)
++ [SELinux_modes.md](SELinux_modes.md): enforcing vs permissive, and permissive domains for bring-up
 
 ## Reference
 

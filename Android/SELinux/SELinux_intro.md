@@ -85,6 +85,7 @@ These Android 14 changes are related to the sandbox. Several of them are enforce
 + [SELinux_policy.md](SELinux_policy.md): writing Android policy (`.te`, `file_contexts`, macros, build, debug)
 + [SELinux_DomainTran.md](SELinux_DomainTran.md): how a process gets its domain
 + [SELinux_domains.md](SELinux_domains.md): common Android and desktop domains
++ [SELinux_modes.md](SELinux_modes.md): enforcing vs permissive, and how to switch
 + [avc_denied.md](avc_denied.md), [neverallow_error.md](neverallow_error.md)
 
 ## Reference

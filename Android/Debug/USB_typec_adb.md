@@ -90,6 +90,29 @@ A Type-C to Type-A cable is the usual adb and flashing cable when the PC has Typ
   If one orientation fails, the board connects D+/D− on only one row, or a receptacle pin or the cable is damaged. Flip the plug to confirm, then try another cable.
 + **PC port**: PC Type-A ports and hubs can suspend ports (USB selective suspend) or have worn contacts. Try another port directly on the PC: [adb_usb_detection.md §1](adb_usb_detection.md#1-works-on-one-pc-port-but-not-another).
 
+### 3.1 How the link comes up (PC on Type-A, board on Type-C)
+
+A PC Type-A port is always the host: it supplies VBUS, resets the bus, and polls the device.
+The board's OTG port has to switch to device role before the PC can enumerate it:
+
+```text
+PC (host, Type-A)                  cable                     RK3566 OTG port (Type-C)
+-----------------                  -----                     ------------------------
+VBUS 5 V always on    ---- VBUS, Rp on CC ---->  1. PHY detects VBUS (a TCPC, if any, sees Rp: attached as sink)
+                                                 2. role switch: DWC3 in device role
+                                                 3. configfs gadget bound to the UDC
+bus reset, descriptors <------ D+ / D- ------->  4. enumeration, UDC state "configured"
+adb server            <---- adb interface ---->  5. adbd answers (FunctionFS)
+```
+
+| Stage | What happens | Check on the board | If it fails |
+| --- | --- | --- | --- |
+| 1. VBUS | The USB 2 PHY sees VBUS from the PC. With a TCPC, it also sees the cable's Rp on one CC pin, reports "attached as sink", and knows the plug orientation. Without a TCPC, CC is not used | Kernel log on plug-in; `/sys/class/typec/port0-partner` exists (TCPC only) | §2.2, §2.3 |
+| 2. Role | VBUS present and ID not grounded (or the TCPC's sink attach) makes extcon or the role switch put DWC3 in device role | `otg_mode`, `/sys/class/usb_role/*/role`, or `/sys/class/typec/port0/data_role` | §2.1 |
+| 3. Gadget | Android's `init` USB rules build the configfs gadget with the functions in `sys.usb.config` (e.g. `mtp,adb`) and bind it to the UDC | `ls /sys/class/udc`, `getprop sys.usb.state` | §2.4 |
+| 4. Enumeration | The PC resets the bus and reads the descriptors. The UDC state goes to `configured` | `cat /sys/class/udc/*/state`; on the PC: `dmesg`, Device Manager | §2.2, [adb_usb_detection.md](adb_usb_detection.md) |
+| 5. adb | adbd talks to the adb server on the PC. Needs USB debugging on and the PC's key accepted | `adb devices` on the PC | §2.4 |
+
 ## 4. Troubleshooting order
 
 1. **Cable and PC port** (2 min).

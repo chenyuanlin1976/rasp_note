@@ -233,6 +233,7 @@ A service that lets clients subscribe per event type (`registerCallback(EVENT_GP
 
 + [AIDL_intro.md](AIDL_intro.md): AIDL basics, `oneway`, threading
 + [AIDL_callback_events.md](AIDL_callback_events.md): one service, callbacks per event type (event broker)
++ [AIDL_callback_naming.md](AIDL_callback_naming.md): naming `registerCallback` vs `registerListener`
 + [AIDL_call_flow.md](AIDL_call_flow.md): what happens during one call, binder buffer limits
 + [AIDL_app_bound_svc.md](AIDL_app_bound_svc.md): app-level bound service and client
 + [AIDL_app_3rdParty_access.md](AIDL_app_3rdParty_access.md): exposing an AOSP service to 3rd-party apps

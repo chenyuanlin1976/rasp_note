@@ -262,6 +262,7 @@ Static or on-demand values (hardware revision, MAC address, current temperature)
 ## Related notes
 
 + [AIDL_callback.md](AIDL_callback.md): callback basics, `RemoteCallbackList`, NDK backend
++ [AIDL_callback_naming.md](AIDL_callback_naming.md): naming `registerCallback` vs `registerListener`
 + [AIDL_app_bound_svc.md](AIDL_app_bound_svc.md): bound service and client
 + [AIDL_app_3rdParty_access.md](AIDL_app_3rdParty_access.md): exposing vendor features to 3rd-party apps
 + [AIDL_call_flow.md](AIDL_call_flow.md): one call in detail, binder buffer limits

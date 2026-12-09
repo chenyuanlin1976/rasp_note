@@ -76,6 +76,7 @@ USB debugging is independent of this choice. The default for every connection is
 + [../AOSP_cfg/usb_default_mode.md](../AOSP_cfg/usb_default_mode.md): default USB mode, at runtime and in the firmware
 + [check_peripherals.md](check_peripherals.md): USB gadget state on the board
 + [USB_port_speed.md](USB_port_speed.md): USB 2.0 vs 3.0 controllers
++ [USB_typec_adb.md](USB_typec_adb.md): Type-C vs Type-A on RK3566, Type-C problems that break adb
 + [../../Comm/USB_OTG.md](../../Comm/USB_OTG.md): host, device, and dual-role ports
 
 ## Reference

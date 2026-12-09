@@ -30,7 +30,7 @@ The TCPC/TCPM driver and its device tree are in [../../Linux/Kernel/typec_pd_dri
 | Port in host role | PC sees nothing; a flash drive on the same port works | `dr_mode = "host"`, `otg_mode` set to `host`, or role detection (extcon, TCPC) reports host |
 | Charge-only cable | Board charges, PC sees nothing in either orientation | Cable has no D+/D− wires |
 | Works with A-to-C, fails with C-to-C | PC sees the board only through an A-to-C cable | Missing CC pull-downs: a USB-C host turns on VBUS only after it sees Rd on CC |
-| Works in one orientation only | Flipping the plug changes the result | Rd on only one CC pin, a damaged receptacle or cable, or (on boards with USB 3 on Type-C) a missing orientation mux |
+| Works in one orientation only | Flipping the plug changes the result | D+/D− wired to only one row of the board's receptacle, Rd on only one CC pin, a damaged receptacle or cable, or (on boards with USB 3 on Type-C) a missing orientation mux |
 | VBUS conflict or brownout | Board reboots on plug-in, PC reports a USB overcurrent, link drops and re-enumerates | Board drives VBUS while the PC also does, or the board draws more than the PC port supplies |
 | Gadget or adbd not set up | Port is in device role and enumerates, but `adb devices` stays empty | USB debugging off, no `init` trigger for the requested function, adbd not running, SELinux denials |
 | Flashing not detected | RKDevTool shows "No Devices Found" | Wrong port, cable, key timing, or missing Rockchip USB driver on Windows |
@@ -46,7 +46,7 @@ Fixes: [../../Comm/USB_OTG.md §3.3](../../Comm/USB_OTG.md#33-rk3566-with-the-ro
 
 + A **USB-C host** (a PC's Type-C port, a C-to-C cable) supplies VBUS only after it detects a sink, that is, an Rd (5.1 kΩ) pull-down on CC.
   Without Rd the PC never turns on VBUS, the board's VBUS detection never sees a connection, and nothing enumerates.
-+ An **A-to-C cable** has the Rp pull-up inside the cable and VBUS is always on, so it works even on a board with missing CC resistors.
++ An **A-to-C cable** has the Rp pull-up (56 kΩ) inside the cable and VBUS is always on, so it works even on a board with missing CC resistors.
   "Works with A-to-C, fails with C-to-C" points at the board's CC resistors.
 + Each CC pin needs **its own** 5.1 kΩ resistor. A single resistor shared by CC1 and CC2 makes some e-marked cables and chargers misdetect the port (the Raspberry Pi 4 rev 1.1 problem).
 + Use a cable that you know carries data (one you have used for adb or file transfer with another device).
@@ -75,10 +75,25 @@ Android brings up the USB gadget through configfs from the board's `init.*.usb.r
 + Both use the OTG port and run before Linux, so the kernel device tree (`dr_mode`) doesn't matter. The cable and CC problems of §2.2 still do.
 + On Windows, RKDevTool needs the Rockchip USB driver (DriverAssistant). It reports "Found One LOADER Device" or "Found One MASKROM Device".
 
-## 3. Troubleshooting order
+## 3. Using a Type-C to Type-A cable
+
+A Type-C to Type-A cable is the usual adb and flashing cable when the PC has Type-A ports. Which end goes where matters:
+
+| Board end | PC end | Result |
+| --- | --- | --- |
+| Type-C plug in the board's OTG Type-C port | Type-A plug in a PC Type-A port | Normal setup: the PC is the host, the board is the device. adb, MTP, and flashing work |
+| Type-A plug in a board Type-A port | Type-C plug in a PC Type-C port | No adb: both sides are hosts. The board's Type-A ports are host ports (§1), and PC Type-C ports are almost always host-only too |
+
++ **Data lines**: these cables carry USB 2.0 D+/D− and VBUS. USB 3 versions (blue tongue in the Type-A plug) add SuperSpeed pairs.
+  The RK3566 OTG port is USB 2.0, so a USB 2.0 cable is enough for adb. A charge-only cable has no D+/D− and never works.
++ **Orientation**: the cable's Rp and VBUS don't depend on how the Type-C plug is turned, and USB 2.0 D+/D− exist on both rows of the receptacle.
+  If one orientation fails, the board connects D+/D− on only one row, or a receptacle pin or the cable is damaged. Flip the plug to confirm, then try another cable.
++ **PC port**: PC Type-A ports and hubs can suspend ports (USB selective suspend) or have worn contacts. Try another port directly on the PC: [adb_usb_detection.md §1](adb_usb_detection.md#1-works-on-one-pc-port-but-not-another).
+
+## 4. Troubleshooting order
 
 1. **Cable and PC port** (2 min).
-   Use a known data cable and try both orientations. Try an A-to-C cable if a C-to-C cable fails (§2.2).
+   Check which end goes where (§3). Use a known data cable and try both orientations. Try an A-to-C cable if a C-to-C cable fails (§2.2).
    Plug into a rear motherboard port, without a hub.
    Check whether the PC sees any new USB device: [adb_usb_detection.md §1.2](adb_usb_detection.md#12-what-to-try).
 2. **USB debugging** (1 min).

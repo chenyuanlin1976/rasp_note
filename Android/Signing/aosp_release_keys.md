@@ -40,7 +40,13 @@ What a platform-signed app may do is in [sign_apk.md](sign_apk.md#5-sign-an-app-
   The old `verity` key belongs to AVB 1.0 and is not used on current builds.
 + **APEX keys**: each APEX module (ART runtime, Conscrypt, time zone data, ...) has a payload key and a container certificate,
   so it can be updated independently (`--extra_apex_payload_key`).
-+ **OTA key**: `releasekey` after `sign_target_files_apks -o`; its certificate goes into `otacerts.zip` on the device.
++ **OTA key**: `releasekey` after `sign_target_files_apks -o`; its certificate goes into `otacerts.zip` on the device
+  (in `system` for `update_engine` / non-A/B updates, and in recovery).
+  The device accepts only OTA packages signed with a key in that file, so sign your OTA packages with the same key.
+  `PRODUCT_EXTRA_RECOVERY_KEYS` adds more certificates that recovery accepts.
+
+APK keys, the OTA key, and AVB keys are all needed for a secure product image; they are independent, and replacing one doesn't replace the others.
+Package signing keys like `bluetooth` also have nothing to do with the Bluetooth pairing keys or the firmware of the Wi-Fi/BT chip.
 
 ## 3. Re-sign a build with your own keys
 
@@ -61,6 +67,11 @@ ls -ld ~/.android-certs/rk3566          # drwx------
 
 Run `make_key` from the source root for every key class that your tree uses (section 1).
 It asks for a password; an empty one leaves the key unencrypted.
+
+Generate the **whole** set, not only `platform`. Every module signed with a key class you don't replace
+(for example the Bluetooth app with `bluetooth`) stays signed with a public test key.
+`testkey` needs replacing too: it is only the default key, but it signs every module without a `certificate`, and the AOSP copy is public.
+Also generate a key for every custom `certificate` that your own or Rockchip modules name.
 
 ```shell
 subject='/C=TW/ST=Miaoli/L=Zhunan/O=YourCompany/OU=Embedded/CN=RK3566'
@@ -97,7 +108,9 @@ unzip -p signed-target_files.zip SYSTEM/build.prop | grep ro.build.tags    # rel
 
 + Custom AVB keys: add the `--avb_vbmeta_key`, `--avb_system_key`, ... options.
 + APEX modules: `--extra_apex_payload_key <name>.apex=<key>.pem`, and their container keys with `--extra_apks`.
-+ APKs with a key that `--default_key_mappings` doesn't cover: `--extra_apks <name>.apk=<key>`.
++ `--default_key_mappings` covers only the key names listed in `build/make/tools/releasetools/sign_target_files_apks.py` of your release.
+  Map any other key with `-k <test key path>=<your key path>` (`--key_mapping`), and check the result with `META/apkcerts.txt` of the signed zip.
++ APKs with a key that the mappings don't cover: `--extra_apks <name>.apk=<key>`.
 
 ### 3.5 Build the images and flash
 
@@ -115,7 +128,36 @@ adb shell getprop ro.build.fingerprint   # ends in release-keys
 
 The negative test in [verify_platformKeys.md](verify_platformKeys.md#4-negative-test) confirms that the device no longer trusts the test platform key.
 
-## 4. Notes
+Then test the subsystems whose keys changed (Settings, contacts, media, Wi-Fi/network, Bluetooth scan and pairing, an OTA update),
+and look for signature errors from `PackageManager` while the device boots:
+
+```shell
+adb logcat -d | grep -iE "PackageManager.*(signature|certificate)"
+```
+
+## 4. Debug vs. release images
+
+The build **variant** (`user` / `userdebug` / `eng`, see [AOSP_build_system.md](../Build/AOSP_build_system.md#1-build-variants))
+and the **signing keys** are two independent settings. A `user` build that is signed with the AOSP test keys is still not a release image.
+
+| | Development image | Release image |
+| --- | --- | --- |
+| Variant | `userdebug` or `eng` | `user` |
+| Keys | AOSP test keys (`ro.build.tags=test-keys`) or local dev keys (`dev-keys`) | Your own keys, re-signed with `sign_target_files_apks` (`release-keys`) |
+| Private keys | Public (test keys) or kept loosely in a workspace | Kept offline, encrypted, or on a signing server / HSM; only the `.x509.pem` certificates go into the image |
+| Who can sign accepted apps and OTA packages | Anyone (test keys are public) | Only the holders of your private keys |
+| Debugging | `ro.debuggable=1`, `adb root` works | `ro.debuggable=0`, no `adb root` |
+
+SELinux is enforcing in all three variants by default; permissive mode during bring-up is a separate choice, not a property of the variant.
+
++ **Never ship test keys.** A device that trusts them accepts apps and OTA packages that anyone can sign.
++ **Pick the release keys before the first shipment.** App data, shared UIDs, and OTA verification are tied to the keys that a device already has.
+  Moving devices in the field from test keys to release keys needs a planned transition: the transition OTA itself must be signed with the key the device currently trusts.
++ **Test the `user` + release-keys image before mass production.** It often shows problems that `userdebug` with test keys hides:
+  missing `privapp-permissions` entries, SELinux denials, apps that need a platform `signature` permission but are signed with the old key,
+  or modules that the signing script didn't map.
+
+## 5. Notes
 
 + **`PRESIGNED` APKs:** a prebuilt with `presigned: true` (`LOCAL_CERTIFICATE := PRESIGNED`) keeps its signature;
   `sign_target_files_apks` doesn't re-sign it. Check `META/apkcerts.txt` for such APKs from the Rockchip tree.
@@ -132,6 +174,7 @@ The negative test in [verify_platformKeys.md](verify_platformKeys.md#4-negative-
 + [sharedUserId.md](sharedUserId.md): platform shared UIDs and their keys
 + [signature_vs_privileged.md](signature_vs_privileged.md): signature vs. privileged permissions
 + [keytool_cmds.md](keytool_cmds.md)
++ [../Build/AOSP_build_system.md](../Build/AOSP_build_system.md): `user` / `userdebug` / `eng` build variants
 
 ## Reference
 

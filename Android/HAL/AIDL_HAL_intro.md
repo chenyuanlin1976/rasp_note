@@ -156,6 +156,7 @@ No driver claims the line. You only give it a name, so the HAL can find it with 
 + [AIDL_HAL_impl.md](AIDL_HAL_impl.md): complete vendor HAL server and client
 + [HAL_intro.md](HAL_intro.md), [HAL_libgpiod.md](HAL_libgpiod.md), [../HW/libgpiod_android.md](../HW/libgpiod_android.md), [../../Linux/DeviceTree/dts_intro.md](../../Linux/DeviceTree/dts_intro.md)
 + [VINTF_intro.md](VINTF_intro.md): manifests, compatibility matrices, FCM versions
++ [remove_unused_method.md](remove_unused_method.md): why a method of a frozen interface is retired, not deleted
 
 ## Reference
 

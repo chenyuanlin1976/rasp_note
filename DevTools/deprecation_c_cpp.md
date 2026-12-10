@@ -240,6 +240,7 @@ Differences from C:
 + [deprecation_kotlin.md](deprecation_kotlin.md): the same task in Kotlin, plus the release rollout lifecycle
 + [deprecation_python.md](deprecation_python.md): the same task in Python
 + [../Linux/Others/static_shared_lib.md](../Linux/Others/static_shared_lib.md): shared libraries, soname, and what breaks the ABI
++ [../Android/HAL/remove_unused_method.md](../Android/HAL/remove_unused_method.md): removing an unused method in AOSP (AIDL/HIDL, JNI, exported symbols)
 
 ## Reference
 

@@ -65,6 +65,7 @@ This needs root on the console, so a userdebug or eng build.
 Alternatives for development builds:
 
 + Set `PRODUCT_ADB_KEYS` in the product makefile to the path of an `adbkey.pub`; the build puts the key into the image, so every flashed board trusts that host.
+  The build installs the key only on userdebug and eng builds (check in your tree); for user builds see [adb_headless_enable.md §6](adb_headless_enable.md#6-authorize-the-host-without-a-screen).
 + `ro.adb.secure=0` in the build properties turns off key authentication completely. Never ship a user build like that.
 
 ### 2.3 Over the network
@@ -218,6 +219,7 @@ After editing `~/.bashrc`, run `source ~/.bashrc` or open a new terminal.
 + [logcat_intro.md](logcat_intro.md)
 + [adb_usb_detection.md](adb_usb_detection.md): board not detected over USB, or shown as storage instead of adb
 + [uart_console.md](uart_console.md): the UART debug console, for when adb isn't available yet
++ [adb_headless_enable.md](adb_headless_enable.md): ship with adb off, and turn it on without a screen
 + [../Build/AOSP_envsetup_cmds.md](../Build/AOSP_envsetup_cmds.md), [../AOSP_cfg/virtual_AB.md](../AOSP_cfg/virtual_AB.md)
 
 ## Reference

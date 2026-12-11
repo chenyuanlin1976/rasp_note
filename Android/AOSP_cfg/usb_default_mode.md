@@ -122,6 +122,7 @@ On the PC, check the file manager (MTP device shown or not) and `adb devices`.
 
 + [../Debug/adb_usb_detection.md](../Debug/adb_usb_detection.md): board not detected, or shown as storage instead of adb
 + [../Debug/adb_shell_cmds.md](../Debug/adb_shell_cmds.md): `svc usb`, properties
++ [../Debug/adb_headless_enable.md](../Debug/adb_headless_enable.md): keep adb off by default and turn it on without a screen
 + [system_properties.md](system_properties.md): property prefixes and where build properties go
 + [timezone_default.md](timezone_default.md): same pattern for another `persist.sys.*` default
 + [../../Comm/USB_OTG.md](../../Comm/USB_OTG.md), [../../Comm/USB_CDC.md](../../Comm/USB_CDC.md): port roles, configfs gadgets

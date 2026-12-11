@@ -64,11 +64,62 @@ sudo pdbedit -L                         # list Samba users
 | `create mask`, `directory mask` | Maximum permissions for new files and directories. Files normally don't need execute bits |
 
 ```shell
-testparm
+sudo cp /etc/samba/smb.conf /etc/samba/smb.conf.bak    # back up before the first edit
+testparm -s                             # syntax check; the new share must be listed
 sudo systemctl restart smbd
 ```
 
-## 4. A guest share (no password)
+## 4. A shared folder for a group of users
+
+When several users write to the same folder, give it a dedicated group. Then files created by one user stay writable by the others.
+
+```shell
+sudo groupadd smbshare
+sudo mkdir -p /srv/samba/shared
+sudo chgrp smbshare /srv/samba/shared
+sudo chmod 2770 /srv/samba/shared       # setgid: new files inherit the group
+ls -ld /srv/samba/shared                # expect drwxrws--- ... smbshare
+```
+
+Add the users to the group and to Samba. Each Samba user must also exist as a Linux user.
+
+```shell
+# an existing Linux user
+sudo usermod -aG smbshare pi
+sudo smbpasswd -a pi
+
+# or a share-only user: no home directory, no shell login
+sudo useradd -M -s /usr/sbin/nologin smbuser
+sudo usermod -aG smbshare smbuser
+sudo smbpasswd -a smbuser
+
+sudo pdbedit -L                         # both users should be listed
+```
+
+```ini
+# /etc/samba/smb.conf: append at the end
+[shared]
+   comment = Group shared folder
+   path = /srv/samba/shared
+   browseable = yes
+   read only = no
+   guest ok = no
+   valid users = @smbshare
+   force group = smbshare
+   create mask = 0660
+   directory mask = 2770
+```
+
+| Parameter | Meaning |
+| --- | --- |
+| `valid users = @smbshare` | Only members of the Linux group `smbshare` may connect |
+| `force group = smbshare` | Every file and directory is created with group `smbshare` |
+| `create mask = 0660` | Owner and group can read and write files, others get nothing |
+| `directory mask = 2770` | New directories keep the setgid bit and group access |
+
+Run `testparm -s` and `sudo systemctl restart smbd` again after editing.
+
+## 5. A guest share (no password)
 
 Use this only on a trusted home network. Put the folder **outside `/home`**: on recent Ubuntu, home directories are `0750`,
 so the guest account (`nobody`) can't even enter them.
@@ -95,13 +146,17 @@ sudo chmod 2775 /srv/samba/public
 
 Recent Windows versions block guest access by default (insecure guest logons). A password-protected share avoids that.
 
-## 5. Connect from a client
+## 6. Connect from a client
+
+Find the server address with `ip -br a` (for example `192.168.1.10`).
 
 | Client | Address |
 | --- | --- |
-| Windows Explorer | `\\192.168.1.10\StudyData` (or `\\hostname\StudyData`) |
-| macOS Finder (Go > Connect to Server) | `smb://192.168.1.10/StudyData` |
-| Linux file manager (GNOME Files, ...) | `smb://192.168.1.10/StudyData` |
+| Windows Explorer (address bar) | `\\192.168.1.10\StudyData` (or `\\hostname\StudyData`) |
+| macOS Finder (Go > Connect to Server, `Cmd+K`) | `smb://192.168.1.10/StudyData`, then choose **Registered User** |
+| Linux file manager (GNOME Files: Other Locations) | `smb://192.168.1.10/StudyData` |
+
+Log in with the Samba user name and the password set with `smbpasswd`, not necessarily the Linux login password.
 
 From the Linux command line (`sudo apt install smbclient cifs-utils`):
 
@@ -118,7 +173,7 @@ sudo umount /mnt/study
 For a permanent mount, add an `/etc/fstab` line with `credentials=/root/.smbcred` (a root-only file with `username=` and `password=`),
 so the password isn't stored in `fstab` or in your shell history.
 
-### 5.1 Download with `smbget`
+### 6.1 Download with `smbget`
 
 `smbget` (package `smbclient`) is a `wget`-like downloader for SMB URLs:
 
@@ -138,7 +193,7 @@ smbget -r -U pi smb://192.168.1.10/StudyData/big.iso            # resume an inte
 
 The options have changed between Samba versions; check `smbget --help` on your system.
 
-## 6. Monitor connections
+## 7. Monitor connections
 
 ```shell
 sudo smbstatus                          # connected users, client IPs, shares, locked files

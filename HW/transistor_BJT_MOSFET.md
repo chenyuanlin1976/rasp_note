@@ -29,6 +29,7 @@ The main difference is how they are controlled:
 
 The transistor is biased in its linear region: the **active** region for a BJT, the **saturation** region for a MOSFET
 (the names are confusing: BJT "saturation" means fully on, MOSFET "saturation" is the amplifying region).
+Configurations, gain formulas, and worked examples: [transistor_amplifier_configs.md](transistor_amplifier_configs.md).
 
 + **Common emitter (BJT) / common source (MOSFET)**: voltage gain with phase inversion. Audio preamps, sensor front-ends.
 + **Differential pair**: 2 matched transistors amplify the difference between 2 inputs and reject common-mode noise. The input stage of op-amps.
@@ -119,6 +120,8 @@ A part with V_GS(th) = 2–4 V may barely conduct at 3.3 V. Check that the datas
 
 ## Related notes
 
++ [PN_junction_BJT.md](PN_junction_BJT.md): PN junction, NPN vs. PNP, BJT operating regions
++ [transistor_amplifier_configs.md](transistor_amplifier_configs.md): CE/CC/CB and CS/CD/CG amplifier stages, small-signal gain
 + [electronic_components.md](electronic_components.md): diodes, BJT, MOSFET, relay basics
 + [voltage_mismatch.md](voltage_mismatch.md): 3.3 V vs. 5 V logic and MOSFET level shifters
 + [power_tree.md](power_tree.md): power rails and sequencing

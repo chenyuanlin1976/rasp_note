@@ -59,10 +59,13 @@ In reverse bias it blocks, up to its breakdown voltage.
 + **Flyback (freewheeling) diode**: gives an inductive load (relay coil, motor) a current path when it is switched off, so the voltage spike doesn't destroy the driver transistor.
 + **Clamping and references**: Zener diodes hold a reference voltage; TVS diodes and ESD arrays clamp spikes (see [section 7.3](#73-protection)).
 
+How a PN junction works, the diode equation, and breakdown: [PN_junction_BJT.md](PN_junction_BJT.md).
+
 ### 3.2 BJT (bipolar junction transistor)
 
 A **current-controlled** device with Base, Collector, and Emitter, available as **NPN** or **PNP**.
 A small base current controls a larger collector current: I_C ≈ β × I_B.
+NPN vs. PNP and the operating regions (cutoff, active, saturation): [PN_junction_BJT.md](PN_junction_BJT.md).
 
 + **Switching**: drives LEDs, small loads, relay coils, or enable lines from a GPIO pin.
 + **Analog amplification**: audio stages and sensor front-ends.
@@ -197,6 +200,7 @@ Exact prefixes vary between vendors.
 
 + [voltage_mismatch.md](voltage_mismatch.md): 3.3 V vs. 5 V logic and level shifting
 + [transistor_BJT_MOSFET.md](transistor_BJT_MOSFET.md): BJT vs. MOSFET, switching a load from a GPIO
++ [PN_junction_BJT.md](PN_junction_BJT.md): PN junction, NPN vs. PNP, BJT operating regions
 + [rework_nouns.md](rework_nouns.md): rework vocabulary (populate, short, jumper)
 + [power_tree.md](power_tree.md): power tree and power-on/off sequencing
 + [../Linux/Power/regulators.md](../Linux/Power/regulators.md): PMICs, buck/LDO rails, Linux regulator framework

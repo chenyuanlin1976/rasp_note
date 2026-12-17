@@ -98,7 +98,7 @@ A part with V_GS(th) = 2–4 V may barely conduct at 3.3 V. Check that the datas
 
 ## 4. Build and test
 
-1. **Check ratings and ground.** V_DS (MOSFET) or V_CEO (BJT) must exceed the load supply with margin (≥ 20–30 V for a 12 V rail).
+1. **Check ratings and ground.** V_DS (MOSFET) or V_CEO (BJT) must exceed the load supply with margin (≥ 20–30 V for a 12 V rail; why V_CEO and not V_CBO: [PN_junction_BJT.md](PN_junction_BJT.md#4-bjt-breakdown-ratings)).
    The current rating and power dissipation (P ≈ I² × R_DS(on), or I_C × V_CE(sat)) must fit the load.
    Connect the MCU GND to the load supply GND.
    *Check:* continuity between both grounds, and no short between V_load and GND.

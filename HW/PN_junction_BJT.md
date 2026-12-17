@@ -129,7 +129,7 @@ Values below are for an NPN; for a PNP, reverse the polarities and current direc
 | **Saturation** | forward | forward | V_CE = V_CE,sat ≈ 0.05–0.3 V; I_C < β · I_B, set by the external circuit | switch **on** |
 | **Reverse-active** | reverse | forward | emitter and collector swapped; very low β | rarely used |
 
-**Naming trap:** BJT "saturation" means fully on (switch), while MOSFET "saturation" is the amplifying region (see [transistor_BJT_MOSFET.md](transistor_BJT_MOSFET.md#12-amplification)).
+**Naming trap:** BJT "saturation" means fully on (switch), while MOSFET "saturation" is the amplifying region (see [transistor_BJT_MOSFET.md](transistor_BJT_MOSFET.md#21-operating-regions-and-the-naming-trap)).
 
 ### 3.1 How to find the region (NPN)
 

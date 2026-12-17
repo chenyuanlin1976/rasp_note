@@ -28,7 +28,7 @@ The main difference is how they are controlled:
 ### 1.2 Amplification
 
 The transistor is biased in its linear region: the **active** region for a BJT, the **saturation** region for a MOSFET
-(the names are confusing: BJT "saturation" means fully on, MOSFET "saturation" is the amplifying region).
+(the names are confusing: BJT "saturation" means fully on, MOSFET "saturation" is the amplifying region; see section 2.1).
 Configurations, gain formulas, and worked examples: [transistor_amplifier_configs.md](transistor_amplifier_configs.md).
 
 + **Common emitter (BJT) / common source (MOSFET)**: voltage gain with phase inversion. Audio preamps, sensor front-ends.
@@ -53,6 +53,48 @@ Configurations, gain formulas, and worked examples: [transistor_amplifier_config
 | Switching | Slower turn-off (stored charge); drive power grows with load current | Fast if the gate charge is driven well; preferred for PWM and power |
 | Small-signal | High transconductance (g_m = I_C / V_T) for a given current | High input impedance; RF and integrated circuits (CMOS) |
 | Typical GPIO use | Small loads (LEDs, relay coils, < ~0.5 A) | Anything from small loads to many amperes |
+
+### 2.1 Operating regions and the naming trap
+
+The word **saturation** means opposite things for the two devices:
+BJT saturation is the fully-on switch state, while MOSFET saturation is the amplifying region.
+The names come from different features of each device:
+
++ **BJT:** the **active** region is where the transistor actively amplifies, turning a small base current into a proportional collector current.
+  In **saturation** both junctions are forward-biased and the base is flooded with carriers.
+  The collector current hits a ceiling set by the external circuit, so more base drive gives little more I_C.
++ **MOSFET:** the names describe the shape of the I_D–V_DS curve. In the **triode** (linear, ohmic) region the channel runs continuously from source to drain,
+  and I_D rises with V_DS like a resistor. Once V_DS passes V_GS − V_TH, the channel **pinches off** near the drain,
+  and I_D **saturates**: it levels off and depends mainly on V_GS.
+
+N-channel enhancement MOSFET regions (for a P-channel, reverse all polarities):
+
+| Region | Condition | Drain current |
+| --- | --- | --- |
+| **Cutoff** | V_GS < V_TH | no inversion channel; I_D ≈ 0 (subthreshold leakage only) |
+| **Triode** | V_GS > V_TH and V_DS < V_GS − V_TH | $I_D = \mu_n C_{ox}\frac{W}{L}\left[(V_{GS} - V_{TH})V_{DS} - \frac{V_{DS}^2}{2}\right]$; for small V_DS a voltage-controlled resistor, fully on: R_DS(on) |
+| **Saturation** | V_GS > V_TH and V_DS ≥ V_GS − V_TH | $I_D = \frac{1}{2}\mu_n C_{ox}\frac{W}{L}(V_{GS} - V_{TH})^2(1 + \lambda V_{DS})$; nearly flat vs. V_DS |
+
+Side by side, by role (NPN and N-channel enhancement MOSFET):
+
+| Role | BJT region | BJT condition | MOSFET region | MOSFET condition |
+| --- | --- | --- | --- | --- |
+| **Off (open switch)** | Cutoff | V_BE below turn-on (≈ 0.5 V), BC reverse-biased | Cutoff | V_GS < V_TH |
+| **Linear amplifier** | Forward-active | BE forward, BC reverse; V_CE > V_CE,sat | **Saturation** | V_GS > V_TH and V_DS ≥ V_GS − V_TH |
+| **On (closed switch)** | **Saturation** | both junctions forward-biased; V_CE,sat ≈ 0.05–0.3 V | Triode | V_GS well above V_TH and V_DS < V_GS − V_TH; drop ≈ I_D × R_DS(on) |
+
+| Aspect | BJT (NPN) | MOSFET (N-channel) |
+| --- | --- | --- |
+| **Control input current** | I_B ≈ I_C / β | I_G ≈ 0 (gate leakage only) |
+| **Amplifier current law** | $I_C = I_S e^{V_{BE}/V_T}(1 + V_{CE}/V_A) \approx \beta I_B$ | square law above, in saturation |
+| **Output curve in the amplifier region** | nearly flat vs. V_CE; slope from the Early voltage V_A | nearly flat vs. V_DS; slope from channel-length modulation λ |
+| **Fully-on behavior** | roughly constant drop V_CE,sat; I_C set by the external circuit | resistor R_DS(on); I_D depends on both V_GS and V_DS |
+
+**Quick check before analyzing an amplifier:**
+
++ **BJT:** V_BE ≈ 0.6–0.7 V (silicon) and V_CE > V_CE,sat (≈ 0.2 V). Details and a worked example: [PN_junction_BJT.md](PN_junction_BJT.md#3-bjt-operating-regions).
++ **MOSFET:** V_GS > V_TH and V_DS ≥ V_GS − V_TH, i.e. the drain is no more than V_TH below the gate (V_D ≥ V_G − V_TH).
++ **Mnemonic:** BJT active = MOSFET saturation (amplify); BJT saturation = MOSFET triode (switch on).
 
 ## 3. Low-side switch for a GPIO (12 V load, 3.3 V / 5 V PWM)
 

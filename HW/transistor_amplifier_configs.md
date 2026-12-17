@@ -20,10 +20,10 @@ the BJT in the forward-active region, the MOSFET in saturation, using the square
 | **Output terminal** | Collector / drain | Emitter / source | Collector / drain |
 | **Common (AC ground)** | Emitter / source | Collector / drain | Base / gate |
 | **Voltage gain** | High, inverting | Slightly below 1, non-inverting | High, non-inverting |
-| **Current gain** | High (β for a BJT; very high at low frequency for a MOSFET) | High | Slightly below 1 |
+| **Current gain** | High (β for a BJT; very high at low frequency for a MOSFET) | High (β + 1 for a BJT; very high at low frequency for a MOSFET) | Slightly below 1 (α for a BJT) |
 | **Power gain** | Highest | Moderate (from current gain) | Moderate (from voltage gain) |
-| **Input impedance** | BJT: medium (r_π); MOSFET: very high (capacitive) | BJT: high; MOSFET: very high | Low (≈ 1/g_m) |
-| **Output impedance** | Medium–high (≈ R_C or R_D in parallel with r_o) | Low (≈ 1/g_m) | High |
+| **Input impedance** | BJT: medium (r_π, or r_π + (β + 1) R_E with degeneration); MOSFET: very high (capacitive) | BJT: high (r_π + (β + 1)(R_E ∥ R_L)); MOSFET: very high | Low (≈ 1/g_m ≈ r_e, tens of Ω) |
+| **Output impedance** | Medium–high (≈ R_C or R_D in parallel with r_o) | Low (≈ 1/g_m; BJT: r_e + R_sig / (β + 1), section 6.2) | High (≈ R_C or R_D) |
 | **Phase shift** | 180° | 0° | 0° |
 
 **Rule of thumb**
@@ -31,6 +31,25 @@ the BJT in the forward-active region, the MOSFET in saturation, using the square
 + Need voltage (and current) gain in an ordinary stage: **CE / CS**.
 + Need to buffer a signal or drive a low-impedance load: **CC / CD**.
 + Need high-frequency operation or a low-impedance (current) input: **CB / CG**.
+
+### 1.1 Operating region
+
+As linear amplifiers, all three BJT configurations bias the transistor in the **forward-active region** (base–emitter forward-biased, base–collector reverse-biased),
+and the CS, CD, and CG MOSFET stages in **saturation** (n-channel: V_GS > V_TH and V_DS ≥ V_GS − V_TH), the MOSFET counterpart of the active region.
+The configuration name only says which terminal is common; it does not fix the region.
+A stage leaves its amplifying region in these cases:
+
++ **Switching:** a CE (or CS) stage driven hard is a switch rather than an amplifier.
+  Off is cutoff for both devices; on is saturation for a BJT but the triode region for a MOSFET
+  (see [transistor_BJT_MOSFET.md](transistor_BJT_MOSFET.md#21-operating-regions-and-the-naming-trap)).
++ **Clipping:** a too-large input or a poorly chosen bias point flattens the waveform.
+  At the low end of the output swing a BJT enters saturation (V_CE → V_CE,sat) and a MOSFET enters triode (V_DS < V_GS − V_TH); at the other end the device cuts off.
+  Biasing the collector (drain) near the middle of its available swing gives the largest undistorted output.
+  The class A follower in section 6.2 clips because its bias current is too small for the load.
++ **Reverse-active (BJT):** base–emitter reverse-biased and base–collector forward-biased. Emitter and collector swap roles and β is very low, so amplifiers don't use it.
+
+Region definitions and how to check the region from the bias circuit: BJT in [PN_junction_BJT.md](PN_junction_BJT.md#3-bjt-operating-regions),
+MOSFET in [transistor_BJT_MOSFET.md](transistor_BJT_MOSFET.md#21-operating-regions-and-the-naming-trap).
 
 ## 2. How each configuration works and where it is used
 

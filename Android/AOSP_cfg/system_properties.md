@@ -82,6 +82,7 @@ adb shell 'dmesg | grep -iE "wlan|wifi|firmware"' # Wi-Fi driver/firmware versio
 Apps read the `ro.build.*` values through the public `android.os.Build` fields; no platform key is needed.
 For your own image version, define a vendor property (e.g. `ro.vendor.<company>.image_version` in `PRODUCT_VENDOR_PROPERTIES`)
 and read it in a system app or service, which returns it to other apps (see [../IPC/AIDL_app_3rdParty_access.md](../IPC/AIDL_app_3rdParty_access.md#6-example-device-info-and-bluetooth-control)).
+Tagging the source and naming a release image: [../Build/repo_release_tag.md](../Build/repo_release_tag.md).
 The Wi-Fi MAC is not a property; see [../Debug/mac_address.md](../Debug/mac_address.md).
 
 `android.os.SystemProperties` is `@hide`. Only platform code (system apps built with the platform) should use it.
@@ -219,6 +220,7 @@ The properties stay internal (or read-only for apps), so customers get a stable,
 + [../IPC/AIDL_app_3rdParty_access.md](../IPC/AIDL_app_3rdParty_access.md), [../IPC/AIDL_app_bound_svc.md](../IPC/AIDL_app_bound_svc.md), [../HAL/AIDL_HAL_impl.md](../HAL/AIDL_HAL_impl.md)
 + [SettingsProvider_intro.md](SettingsProvider_intro.md): `Settings.*` as the app-level alternative for user settings
 + [../Debug/adb_shell_cmds.md](../Debug/adb_shell_cmds.md)
++ [../Build/repo_release_tag.md](../Build/repo_release_tag.md): release tags, pinned manifest, image version
 + [../Debug/mac_address.md](../Debug/mac_address.md): Wi-Fi, Bluetooth, and Ethernet MACs
 
 ## Reference

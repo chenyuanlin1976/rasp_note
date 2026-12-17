@@ -1,4 +1,4 @@
-# PN junction and BJT basics: NPN vs. PNP, operating regions
+# PN junction and BJT basics: breakdown, NPN vs. PNP, operating regions
 
 A **PN junction** is the boundary inside one semiconductor crystal where a **P-type** region (majority carriers: holes) meets an **N-type** region (majority carriers: electrons).
 It conducts in one direction and is the building block of diodes, LEDs, photodiodes, solar cells, and bipolar junction transistors (BJTs).
@@ -29,7 +29,7 @@ It cannot be measured with a voltmeter across the diode, and it is not the same 
 | --- | --- | --- | --- |
 | **Zero bias** | none | equilibrium width | net current zero (diffusion balances drift) |
 | **Forward bias** | + to P-side, − to N-side | **narrows**, barrier drops to V_bi − V_D | grows exponentially with V_D; becomes significant around 0.6 V for silicon |
-| **Reverse bias** | − to P-side, + to N-side | **widens**, barrier rises | small, nearly constant reverse current until breakdown |
+| **Reverse bias** | − to P-side, + to N-side | **widens**, barrier rises | small, nearly constant reverse current until breakdown (section 1.3) |
 
 The ideal current–voltage relationship is the **Shockley diode equation**:
 
@@ -38,15 +38,36 @@ $$I = I_S\left(e^{\frac{V_D}{n V_T}} - 1\right)$$
 I_S is the reverse saturation current, V_D the diode voltage, n the ideality factor (about 1–2), and V_T = kT/q ≈ 25–26 mV at room temperature the thermal voltage.
 A real diode's reverse current is larger than I_S (generation current, surface leakage) and roughly doubles every 10 °C.
 
-### 1.3 Breakdown and applications
+### 1.3 Reverse breakdown
 
-+ **Reverse breakdown:** a large enough reverse voltage causes **avalanche breakdown** (impact ionization) or **Zener breakdown** (tunneling, in heavily doped junctions).
-  Zener breakdown dominates below about 5 V and avalanche above about 6 V; "Zener diodes" use either one to hold a reference voltage.
-+ **Rectifiers and power diodes:** conduct in one direction and block in the other, for AC-to-DC conversion.
+When the reverse voltage (− to P-side, + to N-side) exceeds the **breakdown voltage** V_BR, the reverse current rises sharply while the voltage across the junction stays almost constant.
+On the I–V curve, forward conduction is in the first quadrant; breakdown is in the third quadrant, where the current plunges downward (more negative) once the reverse voltage passes V_BR.
+
+Breakdown itself does not damage the junction. It is **reversible** as long as the external circuit (for example a series resistor) limits the current so that the power V_BR · I stays within the diode's rating;
+lower the reverse voltage and the diode returns to normal blocking. Without current limiting, the heat destroys the junction (thermal failure).
+
+There are two mechanisms. They differ in doping and in how the breakdown voltage changes with temperature:
+
+| Comparison | Avalanche breakdown | Zener breakdown |
+| --- | --- | --- |
+| **Mechanism** | The field accelerates carriers in the depletion region until they hit lattice atoms hard enough to free new electron–hole pairs (**impact ionization**). The new carriers do the same, a chain reaction. | The field across a very narrow depletion region is strong enough for electrons to **tunnel** directly from the P-side valence band into the N-side conduction band (quantum tunneling). |
+| **Doping, depletion width** | light to moderate doping, wide depletion region | heavy doping on both sides, very narrow depletion region |
+| **Typical V_BR** | above about 6 V | below about 5 V |
+| **Temperature coefficient** | **positive**: more lattice vibration scatters carriers before they gain enough energy, so a higher voltage is needed | **negative**: the bandgap narrows as temperature rises, tunneling gets easier, so V_BR drops |
+
+Between about 5 V and 6 V both mechanisms contribute and their temperature coefficients partly cancel; Zener diodes of about 5.6 V drift the least with temperature.
+
+### 1.4 Applications
+
++ **Zener diodes (voltage reference and regulation):** designed to operate in breakdown, where the voltage stays nearly constant over a wide range of reverse current.
+  With a series resistor they give a reference voltage or a simple shunt regulator. Despite the name, Zener diodes above about 6 V use avalanche breakdown.
++ **TVS diodes and ESD arrays (surge protection):** avalanche diodes that break down quickly during ESD or a voltage spike, clamp the voltage, and shunt the energy away from sensitive ICs.
++ **Rectifiers and power diodes:** conduct in one direction and block in the other, for AC-to-DC conversion. They are not meant to operate in breakdown:
+  their peak reverse voltage rating (PIV, or V_RRM on datasheets) must exceed the highest reverse voltage in the circuit, with margin.
 + **LEDs:** electrons and holes recombine in a forward-biased junction and emit light. This needs a direct-bandgap compound semiconductor (GaAs, GaP, InGaN);
   silicon has an indirect bandgap and emits almost no light.
 + **Photodiodes and solar cells:** the junction field separates electron–hole pairs generated by light.
-+ **BJTs:** two junctions sharing a thin base (section 2).
++ **BJTs:** two junctions sharing a thin base (section 2). A BJT's base–emitter junction is heavily doped and breaks down at only about 5–6 V in reverse (section 2.4).
 
 ## 2. BJT: NPN vs. PNP
 
@@ -152,5 +173,6 @@ For switching, design for a **forced β** (I_C,sat / I_B) of about 10–20: here
 ## Reference
 
 + [All About Circuits: The P-N Junction](https://www.allaboutcircuits.com/textbook/semiconductors/chpt-2/the-p-n-junction/)
++ [All About Circuits: Zener Diodes](https://www.allaboutcircuits.com/textbook/semiconductors/chpt-3/zener-diodes/)
 + [All About Circuits: Bipolar Junction Transistors](https://www.allaboutcircuits.com/textbook/semiconductors/chpt-4/bipolar-junction-transistors/)
 + A. S. Sedra, K. C. Smith: *Microelectronic Circuits* (diodes, BJTs)

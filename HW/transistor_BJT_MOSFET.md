@@ -96,9 +96,64 @@ Side by side, by role (NPN and N-channel enhancement MOSFET):
 + **MOSFET:** V_GS > V_TH and V_DS ≥ V_GS − V_TH, i.e. the drain is no more than V_TH below the gate (V_D ≥ V_G − V_TH).
 + **Mnemonic:** BJT active = MOSFET saturation (amplify); BJT saturation = MOSFET triode (switch on).
 
+### 2.2 On-state loss: R_DS(on) vs. V_CE(sat)
+
+**R_DS(on)** (drain–source on-state resistance) is the resistance between drain and source when the MOSFET is fully on, in the triode region.
+An ideal switch would have 0 Ω. Real parts range from below 1 mΩ (large power MOSFETs) to several ohms (small-signal MOSFETs),
+depending on voltage rating, die area, and gate drive V_GS.
+
++ Voltage drop: V_DS = I_D × R_DS(on)
++ Conduction loss: P_cond = I_D² × R_DS(on)
+
+Because the loss grows with I², a few milliohms matter at high current. At 20 A, a 50 mΩ part dissipates 20² × 0.05 = 20 W,
+and a 5 mΩ part only 20² × 0.005 = 2 W.
+
+What changes R_DS(on):
+
++ **Gate drive V_GS:** more overdrive above V_GS(th) gives a stronger channel and lower R_DS(on), flattening out at full enhancement.
+  Datasheets specify R_DS(on) at given V_GS values: logic-level parts at 4.5 V (some also at 2.5 V or 1.8 V), standard power MOSFETs at 10 V
+  (GPIO check: section 3).
++ **Temperature:** in silicon MOSFETs R_DS(on) **rises** with junction temperature, because carrier mobility drops.
+  It is typically 1.5–2× the 25 °C value at 125–150 °C, so design with the datasheet's normalized R_DS(on)-vs.-temperature curve at the worst-case temperature.
+  The positive temperature coefficient also helps paralleled MOSFETs share current.
++ **Voltage rating:** a higher V_DSS needs a thicker, lightly doped drift region, so R_DS(on) for a given die area rises steeply with the rating
+  (roughly with V_DSS^2–2.5 in silicon). This is why high-voltage switches use IGBTs, superjunction MOSFETs, or SiC MOSFETs.
+
+Where R_DS(on) matters:
+
+| Application | Role of R_DS(on) | What to optimize |
+| --- | --- | --- |
+| DC-DC buck / boost converters | Switches carry the load current; lower R_DS(on) cuts conduction loss | Balance R_DS(on) against gate charge Q_g, which sets switching loss at high frequency |
+| Load switches, power distribution | Passes a rail (3.3 V, 5 V, 12 V) to a subsystem; droop = I × R_DS(on) | Low R_DS(on) at the available V_GS (logic or charge pump); controlled turn-on slope to limit inrush |
+| Motor drives, H-bridges | 4 or 6 MOSFETs switch the phase currents of DC, stepper, or BLDC motors | Very low R_DS(on), pulsed current, avalanche and body-diode ratings |
+| Battery and reverse-polarity protection | MOSFET in series replaces a diode and avoids its 0.3–1 V drop (Schottky to silicon) | Ultra-low R_DS(on), V_DS margin for transients |
+| Current sensing without a shunt | The V_DS drop is sampled to estimate current (common in DC-DC controllers) | R_DS(on) varies by part and with temperature (±20–30 % plus the curve above), so it needs compensation or calibration; accuracy stays coarse |
+
+**BJT equivalent: V_CE(sat).** A saturated BJT has no true ohmic on-resistance.
+Its drop is a junction offset plus a smaller resistive part: V_CE(sat) ≈ V_offset + I_C × R_sat,
+about 0.05–0.3 V for small-signal parts at moderate current and up to 1–2 V for power BJTs at high current (datasheets plot V_CE(sat) vs. I_C).
+So its loss grows roughly linearly with current, plus the base drive loss:
+
+P_cond(BJT) ≈ I_C × V_CE(sat) + I_B × V_BE(sat)
+
+| Aspect | MOSFET R_DS(on) | BJT V_CE(sat) |
+| --- | --- | --- |
+| On-state model | resistor (mΩ to Ω) | junction offset + small resistance (V) |
+| Loss scaling | I_D² × R_DS(on) | ≈ I_C × V_CE(sat) + I_B × V_BE(sat) |
+| Drive | gate voltage; no steady gate current | continuous base current, forced β ≈ 10–20 (section 3) |
+| At low current | tiny drop: 10 mA × 10 mΩ = 0.1 mV | still ≈ 0.05–0.2 V |
+| At high voltage | R_DS(on) rises steeply with V_DSS | conductivity modulation keeps the drop moderate; the IGBT (MOSFET gate + bipolar output) uses this |
+
+**Crossover.** The MOSFET has the lower drop while I × R_DS(on) < V_CE(sat), i.e. I < V_CE(sat) / R_DS(on).
+Example: V_CE(sat) = 0.2 V vs. R_DS(on) = 20 mΩ gives 10 A, and with a 2 mΩ part the MOSFET wins up to 100 A.
+That is why low-voltage rails carrying many amperes use MOSFETs.
+Bipolar conduction wins mainly at hundreds of volts, where in practice IGBTs have replaced discrete power BJTs.
+BJTs also turn off more slowly (storage time: stored base charge must be cleared), which limits their switching frequency.
+Discrete BJTs remain common for cheap, low-frequency, small-load switching and for linear/analog stages.
+
 ## 3. Low-side switch for a GPIO (12 V load, 3.3 V / 5 V PWM)
 
-For medium or high currents and PWM, a **logic-level N-channel MOSFET** is the usual choice: low conduction loss (I² × R_DS(on))
+For medium or high currents and PWM, a **logic-level N-channel MOSFET** is the usual choice: low conduction loss (I² × R_DS(on), section 2.2)
 and no steady gate current. An NPN BJT is fine for small loads.
 
 ```text

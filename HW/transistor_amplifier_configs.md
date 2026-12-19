@@ -141,6 +141,68 @@ $$A_v = -\frac{g_m R_{eff}}{1 + g_m R_S}$$
 
 When g_m R_E ≫ 1 (or g_m R_S ≫ 1), both reduce to A_v ≈ −R_eff / R_E: the gain is set by a resistor ratio, not by the transistor.
 
+### 4.3 Emitter resistor R_E and bypass capacitor C_E
+
+A CE stage biased with a base divider has a conflict: a large R_E stabilizes the DC operating point, but the same R_E in the signal path cuts the AC gain (section 4.2).
+A bypass capacitor C_E across R_E separates the two jobs.
+
++ **R_E stabilizes the bias (DC negative feedback).** I_C varies with temperature (V_BE falls about 2 mV/°C) and from part to part (β spread).
+  If I_C rises, V_E ≈ I_E R_E rises; with the base held at a fixed voltage by a stiff divider, V_BE = V_B − V_E falls and pulls I_C back down.
+  Without R_E the operating point can drift toward saturation (clipping) and, in power stages, into thermal runaway.
++ **R_E unbypassed degenerates the AC gain.** Signal current through R_E produces an emitter voltage that opposes the input,
+  so |A_v| ≈ R_C / (r_e + R_E) ≈ R_C / R_E: low but linear, predictable, and with a high input resistance (section 4.2).
++ **C_E restores the gain.** A capacitor is open at DC, so the bias still sees all of R_E, and close to a short at signal frequencies,
+  so the emitter sits at AC ground and |A_v| ≈ g_m (R_C ∥ R_L) (section 4.1).
+  The condition is not just X_C ≪ R_E: X_C must be small compared with the resistance looking *into* the emitter, r_e + R_sig′ / (β + 1),
+  which is only tens of ohms (section 4.5).
+
+The MOSFET CS stage uses the same scheme with a source resistor R_S and a source bypass capacitor.
+
+### 4.4 Unbypassed, partly bypassed, and fully bypassed R_E
+
+In a **partly bypassed** (swamped) stage, R_E is split into R_E1 + R_E2 in series and only R_E2 is bypassed.
+DC still sees R_E1 + R_E2 (same bias stability), while AC sees only R_E1, so R_E1 sets the gain and R_E2 just completes the bias drop.
+
+| Metric | No C_E (R_E unbypassed) | Partly bypassed (C_E across R_E2) | Fully bypassed (C_E across R_E) |
+| --- | --- | --- | --- |
+| **DC bias stability** | set by R_E | set by R_E1 + R_E2 | set by R_E |
+| **AC emitter resistance** | r_e + R_E | r_e + R_E1 | r_e only |
+| **Midband \|A_v\|** (R_eff = R_C ∥ R_L) | R_eff / (r_e + R_E), lowest | R_eff / (r_e + R_E1), moderate | g_m R_eff = R_eff / r_e, highest |
+| **Gain set by** | resistor ratio | resistor ratio (if R_E1 ≫ r_e) | g_m = I_C / V_T: follows I_C and temperature (V_T ∝ T) |
+| **Linearity** | best: distortion reduced by about 1 + g_m R_E | good: reduced by about 1 + g_m R_E1 | worst: the full exponential V_BE–I_C curve, so larger inputs distort sooner |
+| **Input resistance at the base** | (β + 1)(r_e + R_E) | (β + 1)(r_e + R_E1) | r_π = (β + 1) r_e ≈ β r_e |
+| **Low-frequency response** | no C_E pole; low end set by the coupling capacitors only | C_E pole; smaller C_E for the same cutoff | C_E pole; largest C_E for the same cutoff |
+
+The base bias divider is in parallel with these input resistances, so the input resistance of the whole stage is lower.
+
+**When to use which**
+
++ **No C_E:** linearity, a resistor-set gain, high input impedance, fewer parts (no electrolytic that ages), when the gain needed per stage is small.
++ **Partly bypassed:** the usual compromise: a controlled gain of R_eff / R_E1, low distortion, and still the full R_E for bias stability.
++ **Fully bypassed:** maximum gain from one transistor for small signals (millivolts at the base), when gain drift and distortion are acceptable or corrected by overall feedback.
+
+### 4.5 Example and C_E sizing
+
+NPN at I_C = 1 mA (g_m = 40 mS, r_e ≈ 25 Ω), β = 100, R_C = 5 kΩ, no load, total R_E = 1 kΩ (R_E1 = 100 Ω + R_E2 = 900 Ω when partly bypassed):
+
+| | No C_E | Partly bypassed | Fully bypassed |
+| --- | --- | --- | --- |
+| \|A_v\| | 5 kΩ / 1025 Ω ≈ **4.9** | 5 kΩ / 125 Ω = **40** | 40 mS · 5 kΩ = **200** |
+| R_in at the base | 101 · 1025 Ω ≈ **104 kΩ** | 101 · 125 Ω ≈ **12.6 kΩ** | 101 · 25 Ω ≈ **2.5 kΩ** |
+
+**Sizing C_E.** C_E sees the resistance it bypasses in parallel with the resistance looking into the emitter,
+where R_sig′ = R_sig ∥ R_B is the source resistance in parallel with the base divider:
+
+$$R_{seen} = R_{E2} \parallel \left(R_{E1} + r_e + \frac{R_{sig}'}{\beta + 1}\right), \qquad f_L \approx \frac{1}{2\pi C_E R_{seen}}$$
+
+(R_E1 = 0 and R_E2 = R_E when fully bypassed). With R_sig′ = 1 kΩ and f_L = 20 Hz:
+
++ **Fully bypassed:** R_seen = 1 kΩ ∥ (25 + 9.9) Ω ≈ 33.7 Ω, so C_E ≈ 1 / (2π · 20 Hz · 33.7 Ω) ≈ **240 µF**.
++ **Partly bypassed:** R_seen = 900 Ω ∥ (100 + 25 + 9.9) Ω ≈ 117 Ω, so C_E ≈ **68 µF**.
+
+Because R_seen is so small, C_E is usually the largest capacitor in the stage and sets the low-frequency cutoff, not the coupling capacitors.
+Below f_L the gain falls toward the unbypassed value; a zero at 1 / (2π C_E R_E2) stops the fall there.
+
 ## 5. Worked comparison: CS vs. CE at the same 1 mA
 
 Both stages use the same bias current, resistors, and source:
@@ -191,7 +253,7 @@ The numbers ignore r_o unless stated.
 
 ### 6.1 CE: audio preamplifier stage
 
-NPN with the emitter bypassed to AC ground, input at the base, R_C = 4 kΩ, R_L = 4 kΩ.
+NPN with the emitter resistor fully bypassed to AC ground (section 4.3), input at the base, R_C = 4 kΩ, R_L = 4 kΩ.
 At I_C = 2 mA: g_m = 2 mA / 25 mV = 80 mS, R_C ∥ R_L = 2 kΩ, so A_v = −80 mS · 2 kΩ = **−160 V/V** (inverted).
 
 ### 6.2 CC: buffer in front of a low-impedance load

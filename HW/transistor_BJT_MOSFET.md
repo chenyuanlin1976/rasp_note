@@ -224,7 +224,7 @@ $$P_{on} = V_{CE(sat)} I_C + V_{BE(sat)} I_B = 0.1\ \text{V} \cdot 20\ \text{mA}
 **Pinout.** The usual TO-92 2N3904 pinout, flat face toward you and leads down, is E, B, C from left to right.
 Some vendors and packages (SOT-23 MMBT3904) differ, so check the datasheet of your part.
 
-Small-signal amplifier stages with the 2N3904: [transistor_amplifier_configs.md](transistor_amplifier_configs.md#8-worked-design-2n3904-at-i_e--2-ma).
+Small-signal amplifier stages with the 2N3904: [amplifier_2N3904.md](amplifier_2N3904.md).
 
 ## 4. Build and test
 

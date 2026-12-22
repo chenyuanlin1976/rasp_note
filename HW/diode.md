@@ -24,7 +24,7 @@ It cannot be measured with a voltmeter across the diode, and it is not the same 
 | Mode | External connection | Depletion region | Current |
 | --- | --- | --- | --- |
 | **Zero bias** | none | equilibrium width | net current zero (diffusion balances drift) |
-| **Forward bias** | + to P-side, − to N-side | **narrows**, barrier drops to V_bi − V_D | grows exponentially with V_D; becomes significant around 0.6 V for silicon |
+| **Forward bias** | + to P-side, − to N-side | **narrows**, barrier drops to V_bi − V_D | grows exponentially with V_D; becomes significant around 0.6 V for silicon (about 0.2–0.3 V for germanium) |
 | **Reverse bias** | − to P-side, + to N-side | **widens**, barrier rises | small, nearly constant reverse current until breakdown (section 3) |
 
 The ideal current–voltage relationship is the **Shockley diode equation**:
@@ -33,6 +33,30 @@ $$I = I_S\left(e^{\frac{V_D}{n V_T}} - 1\right)$$
 
 I_S is the reverse saturation current, V_D the diode voltage, n the ideality factor (about 1–2), and V_T = kT/q ≈ 25–26 mV at room temperature the thermal voltage.
 A real diode's reverse current is larger than I_S (generation current, surface leakage) and roughly doubles every 10 °C.
+The equation has no threshold: the "knee" or "turn-on" voltage is only where the exponential becomes visible on the current scale in use.
+
+### 2.1 Why the depletion region narrows or widens
+
++ **Forward bias:** the applied voltage opposes the built-in field. Majority carriers (holes from the P-side, electrons from the N-side) move toward the junction and neutralize ions at the edges of the depletion region.
+  Fewer uncovered ions means a narrower region and a lower barrier, so more majority carriers have enough energy to diffuse across.
++ **Reverse bias:** the applied voltage adds to the built-in field. Majority carriers are pulled away from the junction and uncover more ions, so the region widens and the barrier rises.
+  Only minority carriers, generated thermally, are swept across: the small reverse current.
+
+For an abrupt junction, the width follows the square root of the barrier:
+
+$$W = \sqrt{\frac{2\varepsilon}{q}\left(\frac{1}{N_A} + \frac{1}{N_D}\right)(V_{bi} - V_D)}$$
+
+Example with V_bi = 0.8 V, relative to the zero-bias width W_0:
+
+| V_D | Barrier V_bi − V_D | W / W_0 |
+| --- | --- | --- |
+| +0.6 V | 0.2 V | 0.5 |
+| 0 V | 0.8 V | 1 |
+| −5 V | 5.8 V | 2.7 |
+
+**The region narrows in forward bias but does not disappear.** W would reach zero only at V_D = V_bi, and in normal operation the junction voltage stays below that:
+the current rises so steeply that any extra supply voltage drops across the series resistor and the diode's own bulk resistance instead.
+At very high current the formula no longer holds, because the injected carriers are not negligible in the depletion region.
 
 ## 3. Reverse breakdown
 

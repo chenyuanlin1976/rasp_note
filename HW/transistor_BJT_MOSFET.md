@@ -175,7 +175,7 @@ GND ------+----+---- GND of the load supply (common ground)
 
 | Part | MOSFET | BJT |
 | --- | --- | --- |
-| Q1 | Logic-level N-channel: AO3400A, IRLML6344 (SOT-23, rated at V_GS = 2.5 V, a few A); IRLZ44N (TO-220, rated from V_GS = 4 V, so use it with 5 V drive) | NPN: BC337, 2N2222 / PN2222A, for loads up to a few hundred mA |
+| Q1 | Logic-level N-channel: AO3400A, IRLML6344 (SOT-23, rated at V_GS = 2.5 V, a few A); IRLZ44N (TO-220, rated from V_GS = 4 V, so use it with 5 V drive) | NPN: 2N3904 for small loads up to ~100 mA (section 3.1); BC337, 2N2222 / PN2222A for loads up to a few hundred mA |
 | Series resistor | R_G = 100–330 Ω: limits the gate charging peak and damps ringing at the edges | R_B from the base current, see below |
 | Pull-down R_PD | 10–100 kΩ gate to GND | 10–100 kΩ base to GND |
 | D1 | Schottky (1N5819, 40 V / 1 A) or ultrafast (UF4007) for PWM; 1N4007 is fine for a relay switched only occasionally | same |
@@ -192,6 +192,39 @@ Many MCU pins are specified for only a few mA, so for loads much above 100 mA us
 
 **Logic-level check for a MOSFET.** V_GS(th) is where the MOSFET *starts* to conduct, not where it is fully on.
 A part with V_GS(th) = 2–4 V may barely conduct at 3.3 V. Check that the datasheet specifies R_DS(on) at a V_GS at or below your GPIO voltage.
+
+### 3.1 Example: 2N3904 switching a 20 mA LED
+
+A 2N3904 (TO-92; V_CEO = 40 V, I_C = 200 mA absolute maximum, P_D = 625 mW at 25 °C) as a low-side switch for one LED.
+The LED's own series resistor sets the 20 mA; the transistor only switches it.
+This is the common-emitter connection (emitter to GND) used as a switch, not as a linear amplifier.
+
+**Base resistor.** Saturation needs a forced β of about 10–20, so I_B ≈ 1–2 mA for I_C = 20 mA.
+With V_BE(sat) ≈ 0.75 V (datasheet: 0.65–0.85 V at I_C = 10 mA), R_B = (V_OH − V_BE(sat)) / I_B:
+
+| R_B | 5 V drive: I_B, forced β | 3.3 V drive: I_B, forced β |
+| --- | --- | --- |
+| 2.2 kΩ | 1.93 mA, 10 | 1.16 mA, 17 |
+| 3.3 kΩ | 1.29 mA, 16 | 0.77 mA, 26 |
+| 4.7 kΩ | 0.90 mA, 22 | 0.54 mA, 37 |
+
++ **5 V MCU:** 3.3–4.7 kΩ. A forced β of 22 still saturates a 2N3904 well at 20 mA, because its h_FE there is about 100 or more (datasheet minimum: 100 at 10 mA, 60 at 50 mA).
++ **3.3 V GPIO (Raspberry Pi, most modern MCUs):** use 2.2 kΩ. With 4.7 kΩ the forced β of 37 leaves little margin, and V_CE(sat) rises.
++ V_OH under load is below the supply rail; check the MCU datasheet. 1–2 mA is within the pin limit of almost every MCU.
+
+**Saturation drop and dissipation.** The datasheet maximum V_CE(sat) is 0.2 V at I_C = 10 mA / I_B = 1 mA and 0.3 V at 50 mA / 5 mA.
+At 20 mA with 1–2 mA of base drive, expect about 0.1 V (0.05–0.2 V across parts and temperature).
+
+$$P_{on} = V_{CE(sat)} I_C + V_{BE(sat)} I_B = 0.1\ \text{V} \cdot 20\ \text{mA} + 0.75\ \text{V} \cdot 1\ \text{mA} = 2.0 + 0.75 = 2.75\ \text{mW}$$
+
++ Worst case (0.2 V, and 0.85 V at 2 mA): 4.0 + 1.7 = 5.7 mW, still under 1 % of the 625 mW rating. With θ_JA ≈ 200 °C/W the junction warms by only about 0.5–1.2 °C.
++ Off: only nanoamp leakage, so ≈ 0 mW.
++ PWM: P_avg ≈ D × P_on. Switching losses are negligible for a 20 mA LED at usual PWM frequencies.
+
+**Pinout.** The usual TO-92 2N3904 pinout, flat face toward you and leads down, is E, B, C from left to right.
+Some vendors and packages (SOT-23 MMBT3904) differ, so check the datasheet of your part.
+
+Small-signal amplifier stages with the 2N3904: [transistor_amplifier_configs.md](transistor_amplifier_configs.md#8-worked-design-2n3904-at-i_e--2-ma).
 
 ## 4. Build and test
 
@@ -228,4 +261,5 @@ A part with V_GS(th) = 2–4 V may barely conduct at 3.3 V. Check that the datas
 
 + [All About Circuits: Bipolar Junction Transistors](https://www.allaboutcircuits.com/textbook/semiconductors/chpt-4/bipolar-junction-transistors/)
 + [All About Circuits: Insulated-Gate Field-Effect Transistors](https://www.allaboutcircuits.com/textbook/semiconductors/chpt-7/insulated-gate-field-effect-transistors-mosfet/)
++ [onsemi: 2N3903, 2N3904 datasheet](https://www.onsemi.com/pdf/datasheet/2n3903-d.pdf)
 + [TI: Fundamentals of MOSFET and IGBT Gate Driver Circuits (SLUA618)](https://www.ti.com/lit/ml/slua618a/slua618a.pdf)

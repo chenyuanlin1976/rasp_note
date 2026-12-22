@@ -110,7 +110,7 @@ A_v ≈ +1.8 kΩ / 13.5 Ω ≈ **+130** unloaded, or ≈ +(1.8 kΩ ∥ 2 kΩ) / 
 + [transistor_amplifier_configs.md](transistor_amplifier_configs.md): CE/CC/CB and CS/CD/CG theory, gain formulas, bypass capacitor sizing
 + [amplifier_2N7000.md](amplifier_2N7000.md): the same kind of worked design for the MOSFET stages
 + [transistor_BJT_MOSFET.md](transistor_BJT_MOSFET.md): BJT vs. MOSFET, switching a load from a GPIO
-+ [PN_junction_BJT.md](PN_junction_BJT.md): PN junction, NPN vs. PNP, BJT operating regions
++ [BJT_basics.md](BJT_basics.md): NPN vs. PNP, BJT operating regions
 
 ## Reference
 

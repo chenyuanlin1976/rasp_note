@@ -59,35 +59,13 @@ In reverse bias it blocks, up to its breakdown voltage.
 + **Flyback (freewheeling) diode**: gives an inductive load (relay coil, motor) a current path when it is switched off, so the voltage spike doesn't destroy the driver transistor.
 + **Clamping and references**: Zener diodes hold a reference voltage; TVS diodes and ESD arrays clamp spikes (see [section 7.3](#73-protection)).
 
-Common diode types:
-
-| Type | Function | Key characteristics | Typical applications |
-| --- | --- | --- | --- |
-| **Rectifier** (1N4007) | converts AC to DC, blocks reverse voltage | high current and reverse-voltage ratings; about 0.7–1 V forward drop; slow reverse recovery | power-supply rectifiers, reverse-polarity protection, slow flyback diodes |
-| **Small-signal / switching** (1N4148) | fast switching of small currents | low capacitance, reverse recovery of a few ns, low current rating | clipping and clamping, signal steering, diode logic |
-| **Schottky** (1N5819, BAT54) | low forward drop, fast switching | metal–semiconductor junction; about 0.2–0.4 V forward drop (more at rated current); no minority-carrier reverse recovery; **higher reverse leakage** and lower reverse-voltage ratings than silicon PN diodes | switching regulators (buck/boost), OR-ing supplies, polarity protection, fast flyback diodes |
-| **Zener** | reference or regulated voltage | designed to operate in reverse breakdown at a specified V_Z | voltage references, shunt regulators, overvoltage clamps |
-| **LED** | emits light in forward bias | electroluminescence; color set by the semiconductor bandgap; needs current limiting | indicators, lighting, displays, optical links |
-| **Photodiode** | converts light into current | reverse-biased (photoconductive, fast) or unbiased (photovoltaic) | light sensors, fiber-optic receivers, IR remote receivers |
-| **TVS / ESD diode** | absorbs fast voltage spikes and surges | very fast clamping, high surge-current capability; uni- or bidirectional | ESD protection on USB, HDMI, and other ports; automotive and industrial surge protection |
-| **Varactor (varicap)** | voltage-controlled capacitor | reverse bias changes the depletion width and therefore the junction capacitance | VCOs in PLLs, RF tuners, FM modulators |
-
-Choosing one:
-
-+ **Low forward drop and fast switching** (switching regulators, battery-powered polarity protection): a **Schottky**. Check its reverse leakage, which rises steeply with temperature.
-+ **Steady reference voltage**: a **Zener** in reverse breakdown with a series resistor that keeps its current within its rated range.
-  For a precise reference, a shunt reference IC (TL431) or a dedicated voltage-reference IC is more accurate.
-+ **ESD or surge protection on a pin**: a **TVS diode** with a reverse standoff voltage V_RWM at or above the line's highest normal voltage, and a clamping voltage V_C (at the expected surge current) below the IC's absolute maximum rating.
-  On high-speed lines (USB, HDMI) use a low-capacitance ESD array.
-+ **Emitting or sensing light**: an **LED** to emit it, a **photodiode** to sense it.
-
-How a PN junction works, the diode equation, and breakdown: [PN_junction_BJT.md](PN_junction_BJT.md).
+Diode types (rectifier, signal, Schottky, Zener, LED, photodiode, TVS, varactor) and how to choose one, how a PN junction works, breakdown, and equivalent resistance: [diode.md](diode.md).
 
 ### 3.2 BJT (bipolar junction transistor)
 
 A **current-controlled** device with Base, Collector, and Emitter, available as **NPN** or **PNP**.
 A small base current controls a larger collector current: I_C ≈ β × I_B.
-NPN vs. PNP, the operating regions (cutoff, active, saturation), and breakdown ratings (V_CEO): [PN_junction_BJT.md](PN_junction_BJT.md).
+NPN vs. PNP, the operating regions (cutoff, active, saturation), and breakdown ratings (V_CEO): [BJT_basics.md](BJT_basics.md).
 
 + **Switching**: drives LEDs, small loads, relay coils, or enable lines from a GPIO pin.
 + **Analog amplification**: audio stages and sensor front-ends.
@@ -222,7 +200,8 @@ Exact prefixes vary between vendors.
 
 + [voltage_mismatch.md](voltage_mismatch.md): 3.3 V vs. 5 V logic and level shifting
 + [transistor_BJT_MOSFET.md](transistor_BJT_MOSFET.md): BJT vs. MOSFET, switching a load from a GPIO
-+ [PN_junction_BJT.md](PN_junction_BJT.md): PN junction and breakdown, NPN vs. PNP, BJT operating regions and breakdown ratings
++ [diode.md](diode.md): PN junction, breakdown, equivalent resistance, diode types and selection
++ [BJT_basics.md](BJT_basics.md): NPN vs. PNP, BJT operating regions and breakdown ratings
 + [rework_nouns.md](rework_nouns.md): rework vocabulary (populate, short, jumper)
 + [power_tree.md](power_tree.md): power tree and power-on/off sequencing
 + [../Linux/Power/regulators.md](../Linux/Power/regulators.md): PMICs, buck/LDO rails, Linux regulator framework

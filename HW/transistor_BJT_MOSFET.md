@@ -92,7 +92,7 @@ Side by side, by role (NPN and N-channel enhancement MOSFET):
 
 **Quick check before analyzing an amplifier:**
 
-+ **BJT:** V_BE ≈ 0.6–0.7 V (silicon) and V_CE > V_CE,sat (≈ 0.2 V). Details and a worked example: [PN_junction_BJT.md](PN_junction_BJT.md#3-bjt-operating-regions).
++ **BJT:** V_BE ≈ 0.6–0.7 V (silicon) and V_CE > V_CE,sat (≈ 0.2 V). Details and a worked example: [BJT_basics.md](BJT_basics.md#2-bjt-operating-regions).
 + **MOSFET:** V_GS > V_TH and V_DS ≥ V_GS − V_TH, i.e. the drain is no more than V_TH below the gate (V_D ≥ V_G − V_TH).
 + **Mnemonic:** BJT active = MOSFET saturation (amplify); BJT saturation = MOSFET triode (switch on).
 
@@ -228,7 +228,7 @@ Small-signal amplifier stages with the 2N3904: [amplifier_2N3904.md](amplifier_2
 
 ## 4. Build and test
 
-1. **Check ratings and ground.** V_DS (MOSFET) or V_CEO (BJT) must exceed the load supply with margin (≥ 20–30 V for a 12 V rail; why V_CEO and not V_CBO: [PN_junction_BJT.md](PN_junction_BJT.md#4-bjt-breakdown-ratings)).
+1. **Check ratings and ground.** V_DS (MOSFET) or V_CEO (BJT) must exceed the load supply with margin (≥ 20–30 V for a 12 V rail; why V_CEO and not V_CBO: [BJT_basics.md](BJT_basics.md#3-bjt-breakdown-ratings)).
    The current rating and power dissipation (P ≈ I² × R_DS(on), or I_C × V_CE(sat)) must fit the load.
    Connect the MCU GND to the load supply GND.
    *Check:* continuity between both grounds, and no short between V_load and GND.
@@ -250,7 +250,7 @@ Small-signal amplifier stages with the 2N3904: [amplifier_2N3904.md](amplifier_2
 
 ## Related notes
 
-+ [PN_junction_BJT.md](PN_junction_BJT.md): PN junction, NPN vs. PNP, BJT operating regions
++ [BJT_basics.md](BJT_basics.md): NPN vs. PNP, BJT operating regions
 + [transistor_amplifier_configs.md](transistor_amplifier_configs.md): CE/CC/CB and CS/CD/CG amplifier stages, small-signal gain
 + [electronic_components.md](electronic_components.md): diodes, BJT, MOSFET, relay basics
 + [voltage_mismatch.md](voltage_mismatch.md): 3.3 V vs. 5 V logic and MOSFET level shifters

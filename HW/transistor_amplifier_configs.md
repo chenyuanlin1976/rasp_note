@@ -50,7 +50,7 @@ A stage leaves its amplifying region in these cases:
   The class A follower in section 6.2 clips because its bias current is too small for the load.
 + **Reverse-active (BJT):** base–emitter reverse-biased and base–collector forward-biased. Emitter and collector swap roles and β is very low, so amplifiers don't use it.
 
-Region definitions and how to check the region from the bias circuit: BJT in [PN_junction_BJT.md](PN_junction_BJT.md#3-bjt-operating-regions),
+Region definitions and how to check the region from the bias circuit: BJT in [BJT_basics.md](BJT_basics.md#2-bjt-operating-regions),
 MOSFET in [transistor_BJT_MOSFET.md](transistor_BJT_MOSFET.md#21-operating-regions-and-the-naming-trap).
 
 ## 2. How each configuration works and where it is used
@@ -324,7 +324,7 @@ N-channel MOSFET with the gate at AC ground, input at the source, output at the 
 + [amplifier_2N3904.md](amplifier_2N3904.md): worked 2N3904 design (CE/CB/CC, common-base bias on 9 V)
 + [amplifier_2N7000.md](amplifier_2N7000.md): worked 2N7000 design (CS/CD/CG on 12 V, threshold spread, capacitors)
 + [transistor_BJT_MOSFET.md](transistor_BJT_MOSFET.md): BJT vs. MOSFET, switching a load from a GPIO
-+ [PN_junction_BJT.md](PN_junction_BJT.md): PN junction, NPN vs. PNP, BJT operating regions
++ [BJT_basics.md](BJT_basics.md): NPN vs. PNP, BJT operating regions
 + [electronic_components.md](electronic_components.md): diodes, BJT, MOSFET, relay basics
 + [voltage_mismatch.md](voltage_mismatch.md): MOSFET level shifters between 3.3 V and 5 V logic
 

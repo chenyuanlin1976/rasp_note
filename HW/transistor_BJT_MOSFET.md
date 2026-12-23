@@ -151,6 +151,40 @@ Bipolar conduction wins mainly at hundreds of volts, where in practice IGBTs hav
 BJTs also turn off more slowly (storage time: stored base charge must be cleared), which limits their switching frequency.
 Discrete BJTs remain common for cheap, low-frequency, small-load switching and for linear/analog stages.
 
+### 2.3 Reading the MOSFET symbol: which way the arrow points
+
+The arrow tells N-channel from P-channel, but two drawing styles are in use and their arrows point in **opposite** directions.
+So first check **which line carries the arrow**:
+
+| Symbol style | Arrow is on | N-channel (NMOS) | P-channel (PMOS) | What the arrow shows |
+| --- | --- | --- | --- | --- |
+| **Body arrow** (most discrete-part datasheets and board schematics) | the middle line (body/substrate), between the drain and source lines | points **in**, toward the channel | points **out**, away from the channel | PN junction between body and channel, from P to N |
+| **Source arrow** (simplified 3-terminal symbol, common in IC design and textbooks) | the source lead | points **out**, away from the channel | points **in**, toward the channel | direction of conventional current in the source lead |
+
++ **Body arrow:** it works like a diode symbol. In an N-channel part it points from the P-type body to the N-type channel;
+  in a P-channel part from the P-type channel to the N-type body.
++ **Source arrow:** the same idea as the emitter arrow of a BJT (NPN out, PNP in; see [BJT_basics.md](BJT_basics.md#1-bjt-npn-vs-pnp)).
++ **No arrow:** digital CMOS schematics often mark only the P-channel, with a small circle (bubble) on the gate.
++ **Channel line:** broken into three segments = enhancement type (normally off); solid = depletion type (normally on). Simplified symbols often omit this.
+
+**Finding the source:**
+
++ Source-arrow symbol: the lead with the arrow is the source.
++ Body-arrow symbol, discrete part: the body line is joined to the source inside the package, so the source is the lead that the arrow line connects to.
++ Body-arrow symbol with a separate fourth terminal (B): the arrow marks only the body, not the source. Use the pin labels or the circuit.
+
+What follows from the channel type (enhancement parts):
+
+| Feature | N-channel | P-channel |
+| --- | --- | --- |
+| **Conventional current when on** | drain → source | source → drain |
+| **Turns on when** | V_GS > V_TH (V_TH positive: gate above source) | V_GS < V_TH (V_TH negative: gate below source) |
+| **Body diode** (body tied to source) | anode at source, cathode at drain | anode at drain, cathode at source |
+| **Typical switching role** | low-side switch: source to GND | high-side switch: source to the supply |
+
+The body diode conducts whenever the drain–source voltage is reversed by more than a diode drop, even with the gate off.
+A single MOSFET with drain and source swapped therefore cannot block the supply.
+
 ## 3. Low-side switch for a GPIO (12 V load, 3.3 V / 5 V PWM)
 
 For medium or high currents and PWM, a **logic-level N-channel MOSFET** is the usual choice: low conduction loss (I² × R_DS(on), section 2.2)

@@ -141,7 +141,7 @@ In switching circuits (DC-DC converters, motor and LED drivers, gate drivers) th
 
 ### 4.1 BJT storage time t_s
 
-An NPN saturates when the base current exceeds what the circuit-limited collector current needs, I_B(on) > I_C(sat) / β_F (forced β < β_F; [transistor_BJT_MOSFET.md](transistor_BJT_MOSFET.md#3-low-side-switch-for-a-gpio-12-v-load-33-v--5-v-pwm) uses forced β ≈ 10–20).
+An NPN saturates when the base current exceeds what the circuit-limited collector current needs, I_B(on) > I_C(sat) / β_F (forced β < β_F; [BJT_basics.md](BJT_basics.md#43-base-resistor-forced-β) uses forced β ≈ 10–20).
 
 1. **Both junctions forward-biased.** The base-collector junction is forward-biased too, so the collector also injects electrons into the base.
 2. **Excess charge builds up.** V_CE(sat) is clamped low and I_C is set by the load, so the extra base current only adds excess minority charge in the base.
@@ -202,6 +202,7 @@ Useful estimates with a gate driver current I_G (≈ (V_drive − V_plateau) / R
 + [amplifier_2N7000.md](amplifier_2N7000.md): worked MOSFET stages, including the Miller-limited bandwidth of a CS stage
 + [amplifier_2N3904.md](amplifier_2N3904.md): worked BJT stages, CB and cascode with a 300 MHz f_T part
 + [BJT_basics.md](BJT_basics.md): BJT operating regions, saturation
++ [MOSFET_basics.md](MOSFET_basics.md): MOSFET operating regions, R_DS(on), threshold voltage
 + [reactance_filters_resonance.md](reactance_filters_resonance.md): reactance, RC poles, LC resonance
 
 ## Reference

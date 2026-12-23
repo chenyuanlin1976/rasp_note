@@ -76,6 +76,7 @@ NPN vs. PNP, the operating regions (cutoff, active, saturation), and breakdown r
 
 A **voltage-controlled** device with Gate, Source, and Drain, available as **N-channel** or **P-channel** (enhancement mode is by far the most common).
 The gate voltage V_GS controls how well the channel conducts between drain and source. The gate is insulated, so it draws almost no steady-state current; it only needs current to charge and discharge the gate capacitance when switching.
+Operating regions, R_DS(on), symbols, and threshold voltage: [MOSFET_basics.md](MOSFET_basics.md).
 
 + **Power switching**: the switches inside DC-DC converters, motor drivers, and load switches, thanks to low on-resistance (R_DS(on)).
 + **Load switches**: a P-channel MOSFET on the high side turns a whole rail on and off.
@@ -203,6 +204,7 @@ Exact prefixes vary between vendors.
 + [transistor_BJT_MOSFET.md](transistor_BJT_MOSFET.md): BJT vs. MOSFET, switching a load from a GPIO
 + [diode.md](diode.md): PN junction, breakdown, equivalent resistance, diode types and selection
 + [BJT_basics.md](BJT_basics.md): NPN vs. PNP, BJT operating regions and breakdown ratings
++ [MOSFET_basics.md](MOSFET_basics.md): MOSFET operating regions, R_DS(on), symbols, threshold voltage
 + [rework_nouns.md](rework_nouns.md): rework vocabulary (populate, short, jumper)
 + [power_tree.md](power_tree.md): power tree and power-on/off sequencing
 + [../Linux/Power/regulators.md](../Linux/Power/regulators.md): PMICs, buck/LDO rails, Linux regulator framework

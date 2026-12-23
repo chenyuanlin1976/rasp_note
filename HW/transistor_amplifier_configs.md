@@ -51,7 +51,7 @@ A stage leaves its amplifying region in these cases:
 + **Reverse-active (BJT):** base–emitter reverse-biased and base–collector forward-biased. Emitter and collector swap roles and β is very low, so amplifiers don't use it.
 
 Region definitions and how to check the region from the bias circuit: BJT in [BJT_basics.md](BJT_basics.md#2-bjt-operating-regions),
-MOSFET in [transistor_BJT_MOSFET.md](transistor_BJT_MOSFET.md#21-operating-regions-and-the-naming-trap).
+MOSFET in [MOSFET_basics.md](MOSFET_basics.md#1-operating-regions).
 
 ## 2. How each configuration works and where it is used
 
@@ -326,6 +326,7 @@ N-channel MOSFET with the gate at AC ground, input at the source, output at the 
 + [transistor_BJT_MOSFET.md](transistor_BJT_MOSFET.md): BJT vs. MOSFET, switching a load from a GPIO
 + [transistor_high_frequency.md](transistor_high_frequency.md): f_T, Miller effect, upper cutoff frequency, switching speed
 + [BJT_basics.md](BJT_basics.md): NPN vs. PNP, BJT operating regions
++ [MOSFET_basics.md](MOSFET_basics.md): MOSFET operating regions, threshold voltage, body effect
 + [electronic_components.md](electronic_components.md): diodes, BJT, MOSFET, relay basics
 + [voltage_mismatch.md](voltage_mismatch.md): MOSFET level shifters between 3.3 V and 5 V logic
 

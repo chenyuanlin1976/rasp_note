@@ -5,7 +5,7 @@ The MOSFET counterpart of this note: [amplifier_2N7000.md](amplifier_2N7000.md).
 
 The 2N3904 is a general-purpose small-signal NPN: f_T ≥ 300 MHz, V_CEO = 40 V, V_CBO = 60 V, I_C ≤ 200 mA (absolute maximum),
 P_D = 625 mW at 25 °C in TO-92 (derate 5 mW/°C above), h_FE ≈ 100–300 at 10 mA.
-Its use as a switch is in [transistor_BJT_MOSFET.md](transistor_BJT_MOSFET.md#31-example-2n3904-switching-a-20-ma-led).
+Its use as a switch is in [BJT_basics.md](BJT_basics.md#44-example-2n3904-switching-a-20-ma-led).
 
 ## 1. Device values at I_E = 2 mA
 

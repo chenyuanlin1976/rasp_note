@@ -114,6 +114,7 @@ For a high-impedance source with wide bandwidth, put a follower first or use a c
 ## Related notes
 
 + [transistor_amplifier_configs.md](transistor_amplifier_configs.md): CE/CC/CB and CS/CD/CG theory, gain formulas, Miller effect
++ [transistor_high_frequency.md](transistor_high_frequency.md): Miller effect derivation, estimating the upper cutoff frequency
 + [amplifier_2N3904.md](amplifier_2N3904.md): the same kind of worked design for the BJT stages
 + [transistor_BJT_MOSFET.md](transistor_BJT_MOSFET.md): BJT vs. MOSFET, operating regions, switching a load from a GPIO
 

@@ -148,7 +148,7 @@ P_cond(BJT) ≈ I_C × V_CE(sat) + I_B × V_BE(sat)
 Example: V_CE(sat) = 0.2 V vs. R_DS(on) = 20 mΩ gives 10 A, and with a 2 mΩ part the MOSFET wins up to 100 A.
 That is why low-voltage rails carrying many amperes use MOSFETs.
 Bipolar conduction wins mainly at hundreds of volts, where in practice IGBTs have replaced discrete power BJTs.
-BJTs also turn off more slowly (storage time: stored base charge must be cleared), which limits their switching frequency.
+BJTs also turn off more slowly (storage time: stored base charge must be cleared), which limits their switching frequency; storage time and MOSFET gate charge are compared in [transistor_high_frequency.md](transistor_high_frequency.md#4-switching-speed-bjt-storage-time-vs-mosfet-gate-charge).
 Discrete BJTs remain common for cheap, low-frequency, small-load switching and for linear/analog stages.
 
 ### 2.3 Reading the MOSFET symbol: which way the arrow points
@@ -312,6 +312,7 @@ Small-signal amplifier stages with the 2N3904: [amplifier_2N3904.md](amplifier_2
 
 + [BJT_basics.md](BJT_basics.md): NPN vs. PNP, BJT operating regions
 + [transistor_amplifier_configs.md](transistor_amplifier_configs.md): CE/CC/CB and CS/CD/CG amplifier stages, small-signal gain
++ [transistor_high_frequency.md](transistor_high_frequency.md): high-frequency behavior, Miller effect, storage time vs. gate charge
 + [electronic_components.md](electronic_components.md): diodes, BJT, MOSFET, relay basics
 + [voltage_mismatch.md](voltage_mismatch.md): 3.3 V vs. 5 V logic and MOSFET level shifters
 + [power_tree.md](power_tree.md): power rails and sequencing

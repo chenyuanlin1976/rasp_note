@@ -64,7 +64,7 @@ A MOSFET gate draws essentially no DC current.
 + **Uses:** general-purpose voltage gain, audio preamps, sensor front-ends (the CS stage suits high-impedance sources),
   gain stages in analog ICs, and inverters in digital logic.
 + **Trade-off:** the capacitance between input and output (C_μ for a BJT, C_gd for a MOSFET) is multiplied by the stage gain at the input
-  (the **Miller effect**), which limits bandwidth.
+  (the **Miller effect**), which limits bandwidth ([transistor_high_frequency.md](transistor_high_frequency.md#3-miller-effect-in-ce--cs-stages)).
 
 ### 2.2 Common collector / common drain (emitter / source follower)
 
@@ -324,6 +324,7 @@ N-channel MOSFET with the gate at AC ground, input at the source, output at the 
 + [amplifier_2N3904.md](amplifier_2N3904.md): worked 2N3904 design (CE/CB/CC, common-base bias on 9 V)
 + [amplifier_2N7000.md](amplifier_2N7000.md): worked 2N7000 design (CS/CD/CG on 12 V, threshold spread, capacitors)
 + [transistor_BJT_MOSFET.md](transistor_BJT_MOSFET.md): BJT vs. MOSFET, switching a load from a GPIO
++ [transistor_high_frequency.md](transistor_high_frequency.md): f_T, Miller effect, upper cutoff frequency, switching speed
 + [BJT_basics.md](BJT_basics.md): NPN vs. PNP, BJT operating regions
 + [electronic_components.md](electronic_components.md): diodes, BJT, MOSFET, relay basics
 + [voltage_mismatch.md](voltage_mismatch.md): MOSFET level shifters between 3.3 V and 5 V logic

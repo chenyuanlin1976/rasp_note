@@ -185,6 +185,32 @@ What follows from the channel type (enhancement parts):
 The body diode conducts whenever the drain–source voltage is reversed by more than a diode drop, even with the gate off.
 A single MOSFET with drain and source swapped therefore cannot block the supply.
 
+### 2.4 Threshold voltage V_GS(th): typical values
+
+There is no single value for the threshold voltage (V_TH, in datasheets V_GS(th)): it depends on the MOSFET type and the fabrication process.
+Rough ranges by magnitude, so always check the datasheet:
+
+| MOSFET category | Typical magnitude of V_TH | Typical gate drive |
+| --- | --- | --- |
+| **CMOS inside an IC** | ~0.3–1.0 V | the core or I/O supply voltage |
+| **Low-threshold power MOSFET** (R_DS(on) specified at 2.5 V or 1.8 V) | ~0.4–1.5 V | 1.8–3.3 V logic |
+| **Logic-level power MOSFET** (R_DS(on) specified at 4.5 V) | ~1–2.5 V | 4.5–5 V; at 3.3 V only if the datasheet specifies it |
+| **Standard power MOSFET** (R_DS(on) specified at 10 V) | ~2–4 V, some up to 5 V | ~10 V from a gate driver |
+| **Depletion-mode MOSFET** (normally on; the turn-off voltage is often listed as V_GS(off)) | ~1–4 V, opposite sign | 0 V = on; a gate voltage is needed to turn it off |
+
+**Sign:** in enhancement mode V_TH is positive for N-channel and negative for P-channel. In depletion mode it is the reverse:
+an N-channel part conducts at V_GS = 0 and needs a negative V_GS to turn off.
+
++ **V_GS(th) is not full turn-on.** It is specified at a very small drain current, typically 250 µA or 1 mA.
+  A low R_DS(on) needs a V_GS well above it (logic-level check: section 3).
++ **It varies from part to part.** Datasheets often give a 2:1 range or wider, e.g. 0.8–3.0 V for the 2N7000 ([amplifier_2N7000.md](amplifier_2N7000.md)).
+  For a switch, use the maximum to check turn-on and the minimum to check that it stays off.
++ **Its magnitude drops as temperature rises:** roughly 1–3 mV/°C in small-signal and IC devices, and often faster (several mV/°C) in power MOSFETs.
+  A hot MOSFET therefore leaks more and is easier to turn on by accident.
++ **Body effect:** reverse bias between source and body (V_SB > 0 for N-channel) raises the magnitude of V_TH. For N-channel:
+  $V_{TH} = V_{TH0} + \gamma\left(\sqrt{2\phi_F + V_{SB}} - \sqrt{2\phi_F}\right)$.
+  Discrete parts normally have the body tied to the source, so it matters mainly inside ICs.
+
 ## 3. Low-side switch for a GPIO (12 V load, 3.3 V / 5 V PWM)
 
 For medium or high currents and PWM, a **logic-level N-channel MOSFET** is the usual choice: low conduction loss (I² × R_DS(on), section 2.2)
@@ -224,7 +250,7 @@ and keep I_B within the GPIO's current limit. Example: 3.3 V GPIO, V_BE ≈ 0.7 
 R_B ≈ (3.3 − 0.7) / 0.005 ≈ 520 Ω, so use 470 Ω.
 Many MCU pins are specified for only a few mA, so for loads much above 100 mA use a MOSFET (or a Darlington / driver IC such as ULN2003).
 
-**Logic-level check for a MOSFET.** V_GS(th) is where the MOSFET *starts* to conduct, not where it is fully on.
+**Logic-level check for a MOSFET.** V_GS(th) is where the MOSFET *starts* to conduct, not where it is fully on (section 2.4).
 A part with V_GS(th) = 2–4 V may barely conduct at 3.3 V. Check that the datasheet specifies R_DS(on) at a V_GS at or below your GPIO voltage.
 
 ### 3.1 Example: 2N3904 switching a 20 mA LED

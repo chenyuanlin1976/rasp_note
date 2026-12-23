@@ -67,6 +67,10 @@ The names come from different features of each device:
   and I_D rises with V_DS like a resistor. Once V_DS passes V_GS − V_TH, the channel **pinches off** near the drain,
   and I_D **saturates**: it levels off and depends mainly on V_GS.
 
+**Why "triode".** The name is an analogy to the vacuum-tube triode, whose plate current depends on both the grid voltage and the plate voltage.
+In the MOSFET triode region I_D likewise depends on both V_GS and V_DS. In saturation the flat curves look more like those of a pentode, whose plate current hardly depends on the plate voltage.
+The name says nothing about terminals: a MOSFET has four (gate, drain, source, body).
+
 N-channel enhancement MOSFET regions (for a P-channel, reverse all polarities):
 
 | Region | Condition | Drain current |
@@ -74,6 +78,12 @@ N-channel enhancement MOSFET regions (for a P-channel, reverse all polarities):
 | **Cutoff** | V_GS < V_TH | no inversion channel; I_D ≈ 0 (subthreshold leakage only) |
 | **Triode** | V_GS > V_TH and V_DS < V_GS − V_TH | $I_D = \mu_n C_{ox}\frac{W}{L}\left[(V_{GS} - V_{TH})V_{DS} - \frac{V_{DS}^2}{2}\right]$; for small V_DS a voltage-controlled resistor, fully on: R_DS(on) |
 | **Saturation** | V_GS > V_TH and V_DS ≥ V_GS − V_TH | $I_D = \frac{1}{2}\mu_n C_{ox}\frac{W}{L}(V_{GS} - V_{TH})^2(1 + \lambda V_{DS})$; nearly flat vs. V_DS |
+
+**Deep triode (V_DS ≪ 2(V_GS − V_TH)).** The V_DS² term drops out, I_D ≈ μ_n C_ox (W/L)(V_GS − V_TH) · V_DS, and the channel is a resistor set by V_GS:
+
+$$R_{DS} \approx \frac{1}{\mu_n C_{ox}\frac{W}{L}(V_{GS} - V_{TH})}$$
+
+That is why the region is also called **linear** or **ohmic**, and why a higher gate drive lowers R_DS(on) (section 2.2). Analog switches and MOSFET attenuators use this region.
 
 Side by side, by role (NPN and N-channel enhancement MOSFET):
 

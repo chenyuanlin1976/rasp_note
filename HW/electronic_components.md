@@ -34,7 +34,7 @@ A capacitor **resists sudden changes in voltage**: it blocks DC and passes AC an
 
 + **Decoupling / bypass**: small ceramic caps (typically 100 nF) right next to IC power pins (SoC, DRAM) supply fast current spikes and shunt high-frequency noise to ground.
 + **Bulk smoothing**: larger caps (µF range) reduce ripple after a rectifier or at the input and output of a buck/boost converter.
-+ **Filtering and timing**: with a resistor it forms an RC low-pass or high-pass filter, or an RC delay (e.g. a power-on reset).
++ **Filtering and timing**: with a resistor it forms an RC low-pass or high-pass filter, or an RC delay (e.g. a power-on reset). Reactance, cutoff frequency and self-resonance: [reactance_filters_resonance.md](reactance_filters_resonance.md).
 
 ### 2.3 Inductor and ferrite bead
 
@@ -43,7 +43,7 @@ V = L × dI/dt. Unit: henry (H).
 An inductor **resists sudden changes in current**: it passes DC easily and opposes high-frequency AC.
 
 + **Switching regulators**: the energy-storage element in buck and boost converters (see [section 6](#6-buck-converter)).
-+ **EMI filtering**: LC filters on power and signal lines.
++ **EMI filtering**: LC filters on power and signal lines ([LC resonance](reactance_filters_resonance.md#3-lc-resonance)).
 + **Ferrite bead**: a lossy inductor that turns high-frequency noise into heat instead of storing it. Common on power rails and noisy lines; marked `FB` or `L` on the silkscreen.
 
 ## 3. Semiconductors
@@ -198,6 +198,7 @@ Exact prefixes vary between vendors.
 
 ## Related notes
 
++ [reactance_filters_resonance.md](reactance_filters_resonance.md): reactance, RC cutoff frequency, LC resonance, ESR/ESL/SRF
 + [voltage_mismatch.md](voltage_mismatch.md): 3.3 V vs. 5 V logic and level shifting
 + [transistor_BJT_MOSFET.md](transistor_BJT_MOSFET.md): BJT vs. MOSFET, switching a load from a GPIO
 + [diode.md](diode.md): PN junction, breakdown, equivalent resistance, diode types and selection

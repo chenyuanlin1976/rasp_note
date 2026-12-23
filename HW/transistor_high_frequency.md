@@ -202,6 +202,7 @@ Useful estimates with a gate driver current I_G (≈ (V_drive − V_plateau) / R
 + [amplifier_2N7000.md](amplifier_2N7000.md): worked MOSFET stages, including the Miller-limited bandwidth of a CS stage
 + [amplifier_2N3904.md](amplifier_2N3904.md): worked BJT stages, CB and cascode with a 300 MHz f_T part
 + [BJT_basics.md](BJT_basics.md): BJT operating regions, saturation
++ [reactance_filters_resonance.md](reactance_filters_resonance.md): reactance, RC poles, LC resonance
 
 ## Reference
 

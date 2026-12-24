@@ -1,10 +1,10 @@
-# Transistors at high frequency: BJT vs. MOSFET, Miller effect, switching speed
+# Transistors at high frequency: BJT vs. MOSFET, Miller effect, switching speed, parasitics
 
 At low frequency a transistor stage is described by its DC bias and small-signal parameters (g_m, r_π, r_o; see [transistor_amplifier_configs.md](transistor_amplifier_configs.md#3-small-signal-parameters)).
 As the signal frequency rises, two things take over in both BJTs and MOSFETs: **internal capacitances**, whose reactance falls with frequency, and the **finite time carriers need to cross the device**.
 They change voltage and current gain, phase shift, input and output impedance, the drive current needed, and stability.
 
-This note covers the small-signal side (f_T, the Miller effect, estimating the upper cutoff frequency) and the large-signal side (BJT storage time vs. MOSFET gate charge in fast switching).
+This note covers the small-signal side (f_T, the Miller effect, estimating the upper cutoff frequency) and the large-signal side (BJT storage time vs. MOSFET gate charge in fast switching, and the package and layout inductance that causes ringing and overshoot).
 All small-signal formulas assume the BJT in the forward-active region and the MOSFET in saturation.
 
 ## 1. Why behavior changes with frequency
@@ -13,7 +13,7 @@ All small-signal formulas assume the BJT in the forward-active region and the MO
 2. **Charge must be moved.** Changing a junction or gate voltage means moving charge, ΔQ = C·ΔV. A higher frequency leaves less time per cycle, so swinging the same voltage needs more current, and building up or clearing stored charge takes a larger fraction of each cycle.
 3. **Carriers take time to cross the device.** Drift and diffusion across a BJT base or a MOSFET channel take a transit time τ_t. When the signal period approaches τ_t, the output current lags the input and the device stops amplifying.
 4. **Feedback through a bridging capacitance.** A capacitance between input and output (C_μ in a BJT, C_gd in a MOSFET) feeds the output swing back to the input. In an inverting stage it multiplies the effective input capacitance (**Miller effect**, section 3).
-5. **Package and board parasitics.** Lead and bond-wire inductance, trace capacitance, and series resistances form RC and RLC networks with the device capacitances, which add poles, resonant peaks and impedance mismatch.
+5. **Package and board parasitics.** Lead and bond-wire inductance, trace capacitance, and series resistances form RC and RLC networks with the device capacitances, which add poles, resonant peaks and impedance mismatch (section 5).
 
 What this does to a stage:
 
@@ -149,6 +149,16 @@ An NPN saturates when the base current exceeds what the circuit-limited collecto
 4. **What sets t_s.** More overdrive (I_B(on) well above I_C(sat) / β_F) and longer minority-carrier lifetime store more charge and lengthen t_s. A stronger reverse base current |I_B(off)| removes it faster.
    An **anti-saturation (Baker) clamp** keeps the transistor out of deep saturation. The simplest form is a Schottky diode from base (anode) to collector (cathode), as in Schottky TTL; it cuts t_s sharply.
 
+The whole switching cycle of a saturated NPN switch, with the intervals that datasheets specify (the 2N3904 datasheet lists t_d, t_r, t_s and t_f):
+
+| Interval | What happens |
+| --- | --- |
+| **Delay t_d** | The base current charges C_je (and C_μ) until V_BE reaches about 0.6–0.7 V. I_C has not started yet |
+| **Rise t_r** | The base-emitter junction injects carriers, I_C rises in the active region and V_CE falls. The falling collector pulls current through C_μ out of the base drive (Miller feedback), which slows the V_BE rise, like the MOSFET plateau |
+| **Saturated on-state** | V_CE has reached V_CE(sat) ≈ 0.1–0.3 V, the base-collector junction is forward-biased, and the extra base current builds the excess charge described above |
+| **Storage t_s** | The base drive is removed or reversed; I_C and V_CE stay almost unchanged until the excess charge is gone |
+| **Fall t_f** | Back in the active region, I_C falls to zero and V_CE rises toward the supply (C_μ again loads the base drive) |
+
 ### 4.2 MOSFET gate charge Q_g
 
 A MOSFET is a majority-carrier device and has no minority-carrier storage. Its switching speed is set by how fast the driver moves the **gate charge**.
@@ -161,7 +171,12 @@ The gate-charge curve (V_GS vs. Q_g, in every power MOSFET datasheet) for turn-o
 | **Q_gs → Q_gs + Q_gd (Miller plateau)** | I_D carries the full load current, V_GS stays flat, and the gate current flows almost entirely into C_gd while V_DS falls from the supply voltage to near zero |
 | **Q_gs + Q_gd → Q_g** | V_DS has finished; V_GS rises to the full drive voltage (for example 10 V or 12 V) and R_DS(on) falls to its specified value |
 
-Turn-off runs the same curve backwards: V_DS rises during the plateau, then I_D falls.
+Turn-off runs the same curve backwards: V_GS falls to the plateau, V_DS rises from near zero to the supply while C_gd charges, then I_D falls once the freewheeling diode takes over the load current, and finally V_GS falls below V_GS(th) to zero.
+
+With a **resistive load** the intervals are not separate: V_DS falls as soon as I_D starts rising (V_DS = V_DD − I_D·R_load), so V_GS rises through a sloped, less distinct plateau.
+
+Datasheets give the capacitances as measured at the terminals, at a stated V_DS: input C_iss = C_gs + C_gd, output C_oss = C_ds + C_gd, and reverse transfer C_rss = C_gd.
+All three fall strongly as V_DS rises, because C_gd and C_ds are depletion capacitances (C_ds is mostly the drain-body junction that also forms the body diode). C_oss stores energy that is lost at every hard turn-on and sets the ringing frequency with the loop inductance (section 5).
 
 Useful estimates with a gate driver current I_G (≈ (V_drive − V_plateau) / R_G during the plateau):
 
@@ -177,7 +192,40 @@ Useful estimates with a gate driver current I_G (≈ (V_drive − V_plateau) / R
 | **Speed knobs** | Overdrive (forced β), carrier lifetime, reverse base current, Baker clamp | Driver current, Q_g and Q_gd of the part, external gate resistor R_G |
 | **Effect on switching loss** | Delays turn-off and lengthens the current-voltage overlap when driven hard into saturation | Sets the transition time t_sw and the gate drive energy Q_g · V_drive per cycle |
 
-## 5. Choosing a device for high-frequency work
+A MOSFET channel stores no minority charge, but its **body diode** does: in a half bridge, when the body diode of one device has been conducting, the other device's turn-on must first remove the diode's reverse-recovery charge Q_rr, which adds current spike and loss.
+
+## 5. Parasitic inductance and fast switching
+
+The capacitances above live mostly inside the silicon. **Inductance** comes mostly from the bond wires, lead frame and pins of the package and from the current loops on the PCB.
+It opposes changes of current, v = L·di/dt, and di/dt in a power stage is large: 20 A switched in 20 ns is 1 A/ns, so every nanohenry drops 1 V.
+
+### 5.1 Where the inductance sits
+
+| Inductance | Where | Effect |
+| --- | --- | --- |
+| **Common source / common emitter L_s, L_e** | Source (emitter) lead and trace shared by the drive loop and the power loop | During a current transition L_s·di_D/dt opposes the drive voltage: at 1 A/ns, 2 nH takes 2 V away from V_GS, which slows switching and can cause oscillation |
+| **Gate / base L_g, L_b** | Driver output, trace and gate (base) lead | Forms a series LC with C_iss (C_π); fast edges make it ring. R_G damps it |
+| **Drain / collector and power-loop L_d, L_loop** | Drain (collector) lead, traces, decoupling capacitor and the other switch in the loop | At turn-off the falling current induces V_spike = L_loop·di/dt on top of the supply, which can exceed V_DSS (V_CEO). 10 nH at 1 A/ns adds 10 V |
+
+The loop inductance and the device output capacitance form a resonant circuit, so the overshoot rings at f = 1 / (2π√(L_loop·C_oss)); 10 nH with 500 pF rings at about 71 MHz (resonance is covered in [reactance_filters_resonance.md](reactance_filters_resonance.md)). This ringing is a common source of EMI.
+
+### 5.2 dv/dt coupling and false turn-on
+
+When the drain of a switched-off MOSFET is slewed quickly, for example the low-side device in a half bridge while the high-side device turns on, C_gd injects a current i = C_gd·dv_DS/dt into the gate node.
+That current flows through the gate resistance back to the driver and raises V_GS by about R_G(total)·C_gd·dv/dt (at most C_gd / (C_gd + C_gs) of the drain swing).
+With C_gd = 50 pF and 10 V/ns the current is 0.5 A; through 5 Ω that is 2.5 V, above the threshold of many power MOSFETs (V_GS(th) also falls as the die heats up).
+The device turns on briefly while the other one conducts (shoot-through). The same coupling through C_μ affects BJTs.
+
+### 5.3 Effects and mitigations
+
+| Effect | Mechanism | Mitigation |
+| --- | --- | --- |
+| **Slow edges, switching loss** | Charging and discharging C_gs, C_gd (C_π, C_μ) takes time and current | A gate (base) driver with enough peak current; choose R_G (R_B) to trade speed against ringing and EMI |
+| **Overshoot and ringing** | Fast di/dt through the loop inductance, resonating with C_oss | Minimize the power-loop area; place the decoupling capacitor close; use an RC snubber or RCD clamp; slow di/dt with R_G |
+| **False turn-on** | High dv/dt across the drain (collector) couples through C_gd (C_μ) | Low gate impedance in the off state (separate turn-off path), an active Miller clamp, or a negative turn-off voltage |
+| **Drive degradation** | Common L_s (L_e) induces a voltage that opposes the drive during current transitions | A **Kelvin source** pin (or Kelvin emitter on IGBT and power modules) so the drive returns separately from the power current |
+
+## 6. Choosing a device for high-frequency work
 
 | Dimension | BJT (incl. SiGe HBT) | MOSFET |
 | --- | --- | --- |
@@ -209,4 +257,4 @@ Useful estimates with a gate driver current I_G (≈ (V_drive − V_plateau) / R
 
 + A. S. Sedra, K. C. Smith: *Microelectronic Circuits* (frequency response of single-stage amplifiers, Miller effect, open-circuit time constants)
 + B. Razavi: *Design of Analog CMOS Integrated Circuits* (frequency response, cascode, MOSFET high-frequency model)
-+ [TI: Fundamentals of MOSFET and IGBT Gate Driver Circuits (SLUA618)](https://www.ti.com/lit/pdf/slua618)
++ [TI: Fundamentals of MOSFET and IGBT Gate Driver Circuits (SLUA618)](https://www.ti.com/lit/pdf/slua618) (gate charge, gate drive, dv/dt-induced turn-on, layout)

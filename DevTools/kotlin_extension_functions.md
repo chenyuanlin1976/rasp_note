@@ -84,6 +84,8 @@ val sb = buildString {        // StringBuilder.() -> Unit
 
 ## Related notes
 
++ [kotlin_scope_functions.md](kotlin_scope_functions.md): `let`, `run`, `with`, `apply`, `also`
++ [kotlin_null_safety.md](kotlin_null_safety.md): `?.` and the Elvis operator `?:`
 + [deprecation_kotlin.md](deprecation_kotlin.md): deprecating Kotlin APIs
 + [../Android/App/compose_intro.md](../Android/App/compose_intro.md): `setContent { }` in an activity
 + [../Android/App/Groovy_kotlin_DSL.md](../Android/App/Groovy_kotlin_DSL.md): Gradle Kotlin DSL, built on lambdas with receivers

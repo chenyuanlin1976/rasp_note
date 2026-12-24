@@ -11,17 +11,19 @@ and what the call returns (the lambda's result or the object itself).
 | **Returns the lambda result** | `run`, `with` | `let` |
 | **Returns the object** | `apply` | `also` |
 
-| Function | Typical use |
-| --- | --- |
-| `let` | Run code only if a value is non-null (`?.let`); transform a value |
-| `run` | Call several members, then compute a result |
-| `with` | Same as `run`, for an object that is known to be non-null |
-| `apply` | Configure a new object |
-| `also` | Side effects in a chain: logging, checks |
+Two questions decide it: what the call should return (the first table), and how the block uses the object:
 
-+ Prefer **`this`** when the block mostly calls members of the object.
-+ Prefer **`it`** when the object is mostly passed as an argument, or when the block also needs the outer `this`.
-  `it` can be renamed: `{ user -> ... }`.
++ Prefer **`this`** when the block mostly sets properties or calls members of the object.
++ Prefer **`it`** when the object is mostly passed as an argument, or when the block also needs the outer `this`,
+  as in a class method or a DSL block. `it` can be renamed: `{ user -> ... }`.
+
+| Situation | Use |
+| --- | --- |
+| Set several properties of a new or existing object and get the object back | `apply` |
+| Compute a result from several members of a non-null object | `with` |
+| The same for a nullable object | `?.run` |
+| Pass a value, possibly nullable, to a function, or transform it | `let`, `?.let` |
+| Log or check a value without changing the chain | `also` |
 
 ## 2. Examples
 
@@ -44,6 +46,18 @@ data class ServerConfig(val host: String, val port: Int)
 val endpoint: String = ServerConfig("api.example.com", 443).run {
     "https://$host:$port/v1"
 }
+```
+
+With `?.run`, the block is skipped for `null`, and `?:` supplies the default:
+
+```kotlin
+data class Bounds(val left: Int, val top: Int, val right: Int, val bottom: Int) {
+    fun width() = right - left
+    fun height() = bottom - top
+}
+
+fun describe(bounds: Bounds?): String =
+    bounds?.run { "${width()}x${height()} at $left,$top" } ?: "No bounds"
 ```
 
 `run` also exists without an object. It then just groups statements and keeps local variables out of the outer scope:
@@ -107,11 +121,43 @@ val tokens = listOf("auth", "read", "write")
 + In an `apply` or `run` block, a local variable or parameter wins over a member with the same name.
   Write `this.url = url` to set the property.
 
+### 3.1 Same member name inside and outside
+
+In an `apply`, `run` or `with` block, members of the object hide members of the enclosing class that have the same name.
+The compiler doesn't report an error, so the wrong one can be used unnoticed:
+
+```kotlin
+class DialogSpec {
+    var title = ""
+    var message = ""
+}
+
+class ScreenController {
+    var title = "Home"
+
+    fun wrong() = DialogSpec().apply {
+        title = title                          // both are DialogSpec.title: it stays ""
+    }
+
+    fun withLabel(error: String) = DialogSpec().apply {
+        title = this@ScreenController.title    // "Home"
+        message = error
+    }
+
+    fun withAlso(error: String) = DialogSpec().also { dialog ->
+        dialog.title = title                   // "Home": `this` is still the ScreenController
+        dialog.message = error
+    }
+}
+```
+
+`also` with a named parameter is the clearest choice when the names collide.
+
 ## Related notes
 
 + [kotlin_null_safety.md](kotlin_null_safety.md): `?.` and `?:`
-+ [kotlin_extension_functions.md](kotlin_extension_functions.md#4-function-types-with-receiver): lambdas with receiver,
-  which is how `apply`, `run` and `with` make the object `this`
++ [kotlin_lambdas.md](kotlin_lambdas.md#4-it-and-this): `it` and `this`, lambdas with receiver, `return` in lambdas
++ [kotlin_extension_functions.md](kotlin_extension_functions.md): Kotlin extension functions
 
 ## Reference
 

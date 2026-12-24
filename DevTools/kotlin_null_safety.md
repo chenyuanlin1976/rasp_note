@@ -112,6 +112,7 @@ int val = compute_value() ?: default_value;
 
 ## Related notes
 
++ [kotlin_lambdas.md](kotlin_lambdas.md): lambda syntax, `it` and `this`
 + [kotlin_scope_functions.md](kotlin_scope_functions.md): `?.let { }` and the other scope functions
 + [kotlin_extension_functions.md](kotlin_extension_functions.md): extensions on nullable receivers
 + [../Android/App/Groovy_intro.md](../Android/App/Groovy_intro.md): `?.`, `?:` and Groovy truth

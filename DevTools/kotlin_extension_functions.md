@@ -72,7 +72,8 @@ fun String?.orDash(): String = if (this.isNullOrEmpty()) "-" else this
 
 ## 4. Function types with receiver
 
-A lambda can also have a receiver: `T.() -> R`. Inside it, `this` is the receiver.
+A lambda can also have a receiver: `T.() -> R`. Inside it, `this` is the receiver
+(more in [kotlin_lambdas.md](kotlin_lambdas.md#4-it-and-this)).
 This is how `apply { }`, `buildString { }` and DSL builders (Gradle Kotlin DSL, Compose's `Column { }` scopes) work.
 
 ```kotlin
@@ -84,6 +85,7 @@ val sb = buildString {        // StringBuilder.() -> Unit
 
 ## Related notes
 
++ [kotlin_lambdas.md](kotlin_lambdas.md): lambda syntax, `it` and `this`
 + [kotlin_scope_functions.md](kotlin_scope_functions.md): `let`, `run`, `with`, `apply`, `also`
 + [kotlin_null_safety.md](kotlin_null_safety.md): `?.` and the Elvis operator `?:`
 + [deprecation_kotlin.md](deprecation_kotlin.md): deprecating Kotlin APIs

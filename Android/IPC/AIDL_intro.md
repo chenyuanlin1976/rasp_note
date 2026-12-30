@@ -159,7 +159,7 @@ See [../HAL/AIDL_HIDL_cmp.md](../HAL/AIDL_HIDL_cmp.md) and [../HAL/AIDL_HAL_impl
 Concepts:
 
 + [AIDL_backends.md](AIDL_backends.md): backends (Java / CPP / NDK / Rust)
-+ [AIDL_call_flow.md](AIDL_call_flow.md): what happens during one call
++ [AIDL_call_flow.md](AIDL_call_flow.md): what happens during one call, generated code, transaction codes and method order
 + [AIDL_callback.md](AIDL_callback.md): callbacks from the service back to the client
 + [../HAL/AIDL_HIDL_cmp.md](../HAL/AIDL_HIDL_cmp.md): why AIDL replaced HIDL
 
